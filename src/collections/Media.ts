@@ -1,0 +1,8 @@
+import type { CollectionConfig } from 'payload'
+
+export const Media: CollectionConfig = {
+  slug: 'media',
+  access: { read: () => true },
+  upload: true, // Phase 1: local disk. Later: S3-compatible storage.
+  fields: [{ name: 'alt', type: 'text' }],
+}

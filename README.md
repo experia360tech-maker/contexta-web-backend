@@ -1,0 +1,50 @@
+# Backend: Next.js + Payload CMS + MongoDB (Phase 1)
+
+Editorial admin panel + REST API for the mobile app. No LLM, no Redis, no payments, no push in Phase 1.
+
+## Run it
+```
+cp .env.example .env        # set DATABASE_URL (local MongoDB or Atlas) and PAYLOAD_SECRET
+npm install --legacy-peer-deps
+npm run seed                # loads dummy data + creates admin user (admin@example.com / ChangeMe123!)
+npm run dev                 # http://localhost:3000   admin: http://localhost:3000/admin
+```
+Requires Node 22+ and a running MongoDB. `npm run seed -- --reset` wipes and re-seeds.
+
+## Collections (admin panel)
+Categories, Knapps (draft -> in_review -> published), Quizzes, News items, Users (roles: admin, editor, reviewer, writer), Media.
+The public API only returns published Knapps. Logged-in editorial users see all.
+
+## Mobile API (shapes match mobile-app/src/types/index.ts)
+Give these to the React Native developer. `categoryId` is the category slug (e.g. "business").
+
+| Method | URL | Notes |
+|---|---|---|
+| GET | /api/mobile/categories | |
+| GET | /api/mobile/knapps?categoryId=&page=&limit= | newest first, published only |
+| GET | /api/mobile/knapps/:id | 404 if not published |
+| GET | /api/mobile/news?categoryId=&page=&limit= | newest first |
+| GET | /api/mobile/quizzes?knappId= | omit knappId for all |
+| GET | /api/mobile/quizzes/daily | 5 questions, same all day |
+
+Payload's own endpoints (/api/knapps, /api/categories ...) still exist for the admin/CMS.
+
+## Folder map
+```
+src/
+  collections/        Users, Media, Categories, Knapps, Quizzes, NewsItems
+  app/api/mobile/     contract-shaped endpoints for the app
+  app/(payload)/      admin panel + Payload API (generated, do not edit)
+  app/(frontend)/     public website (placeholder page)
+  lib/                client.ts (helpers), mappers.ts (Payload -> app shape)
+  seed/               seed.ts + data/*.json (same dummy data as the mobile app)
+  payload.config.ts   registers collections and MongoDB
+```
+
+## Status
+- Verified: TypeScript check passes and `next build` succeeds.
+- NOT yet tested against a live MongoDB: run the seed and open /api/mobile/knapps to confirm.
+
+## Next (Phase 2)
+Live news fetch job, real login for app users, search upgrade, AI assistant, caching, push, subscriptions.
+Before launch: tighten access rules per role and set a strong PAYLOAD_SECRET.

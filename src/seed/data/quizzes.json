@@ -1,0 +1,21 @@
+[
+  {
+    "id": "q001", "knappId": "k001", "title": "Repo Rate quiz",
+    "questions": [
+      { "id": "q001-1", "text": "Who decides the repo rate?",
+        "options": ["Monetary Policy Committee", "SEBI", "Finance Ministry", "NPCI"],
+        "correctIndex": 0, "explanation": "The RBI's Monetary Policy Committee decides it." },
+      { "id": "q001-2", "text": "A higher repo rate usually makes borrowing...",
+        "options": ["Cheaper", "Costlier", "Unchanged", "Free"],
+        "correctIndex": 1, "explanation": "Banks pass higher funding costs on to borrowers." }
+    ]
+  },
+  {
+    "id": "q002", "knappId": "k003", "title": "UPI quiz",
+    "questions": [
+      { "id": "q002-1", "text": "UPI is used for...",
+        "options": ["Instant payments", "Voting", "Passports", "Tax filing"],
+        "correctIndex": 0, "explanation": "UPI enables instant bank-to-bank payments." }
+    ]
+  }
+]

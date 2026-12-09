@@ -1,0 +1,30 @@
+[
+  {
+    "id": "k001", "title": "Repo Rate", "categoryId": "business",
+    "imageUrl": "https://picsum.photos/seed/k001/600/400",
+    "summary": "The rate at which the RBI lends short-term money to banks.",
+    "readTimeMin": 3, "publishedAt": "2026-12-09T10:00:00Z",
+    "what": "Dummy text for WHAT.", "why": "Dummy text for WHY.", "when": "Dummy text for WHEN.",
+    "where": "Dummy text for WHERE.", "who": "Dummy text for WHO.", "how": "Dummy text for HOW.",
+    "references": [{ "title": "RBI FAQ (dummy)", "url": "https://www.rbi.org.in" }],
+    "relatedIds": ["k002"]
+  },
+  {
+    "id": "k002", "title": "Inflation", "categoryId": "business",
+    "imageUrl": "https://picsum.photos/seed/k002/600/400",
+    "summary": "A general rise in prices over time.",
+    "readTimeMin": 4, "publishedAt": "2026-12-08T10:00:00Z",
+    "what": "Dummy text for WHAT.", "why": "Dummy text for WHY.", "when": "Dummy text for WHEN.",
+    "where": "Dummy text for WHERE.", "who": "Dummy text for WHO.", "how": "Dummy text for HOW.",
+    "references": [], "relatedIds": ["k001"]
+  },
+  {
+    "id": "k003", "title": "How UPI Works", "categoryId": "technology",
+    "imageUrl": "https://picsum.photos/seed/k003/600/400",
+    "summary": "Instant bank-to-bank payments through a phone.",
+    "readTimeMin": 3, "publishedAt": "2026-12-07T10:00:00Z",
+    "what": "Dummy text for WHAT.", "why": "Dummy text for WHY.", "when": "Dummy text for WHEN.",
+    "where": "Dummy text for WHERE.", "who": "Dummy text for WHO.", "how": "Dummy text for HOW.",
+    "references": [], "relatedIds": []
+  }
+]

@@ -1,0 +1,11 @@
+[
+  { "id": "n001", "headline": "Dummy headline one", "snippet": "Short dummy snippet.", "source": "Dummy Source",
+    "url": "https://example.com/1", "imageUrl": "https://picsum.photos/seed/n001/300/200",
+    "categoryId": "politics", "publishedAt": "2026-12-09T08:30:00Z" },
+  { "id": "n002", "headline": "Dummy headline two", "snippet": "Short dummy snippet.", "source": "Dummy Source",
+    "url": "https://example.com/2", "imageUrl": "https://picsum.photos/seed/n002/300/200",
+    "categoryId": "business", "publishedAt": "2026-12-09T07:10:00Z" },
+  { "id": "n003", "headline": "Dummy headline three", "snippet": "Short dummy snippet.", "source": "Dummy Source",
+    "url": "https://example.com/3", "imageUrl": "https://picsum.photos/seed/n003/300/200",
+    "categoryId": "world", "publishedAt": "2026-12-08T20:00:00Z" }
+]

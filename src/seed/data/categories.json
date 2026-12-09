@@ -1,0 +1,9 @@
+[
+  { "id": "business", "name": "Business", "icon": "briefcase" },
+  { "id": "politics", "name": "Politics", "icon": "landmark" },
+  { "id": "world", "name": "World", "icon": "globe" },
+  { "id": "technology", "name": "Technology", "icon": "cpu" },
+  { "id": "law", "name": "Law", "icon": "scale" },
+  { "id": "society", "name": "Society", "icon": "users" },
+  { "id": "environment", "name": "Environment", "icon": "leaf" }
+]
