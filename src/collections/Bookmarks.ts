@@ -13,23 +13,12 @@ export const Bookmarks: CollectionConfig = {
     listSearchableFields: bookmarkSearchFields,
     components: {
       Description: `${adminComponent}#BookmarkListDescription`,
-      edit: {
-        SaveButton: `${adminComponent}#BookmarkSaveButton`,
-      },
     },
   },
   access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
   endpoints: [exportBookmarks],
   indexes: [{ fields: ['user', 'itemType', 'itemId'], unique: true }],
   fields: [
-    {
-      name: 'details',
-      type: 'ui',
-      admin: {
-        disableListColumn: true,
-        components: { Field: `${adminComponent}#BookmarkDetailsHeading` },
-      },
-    },
     {
       name: 'user',
       type: 'relationship',
@@ -38,12 +27,7 @@ export const Bookmarks: CollectionConfig = {
       index: true,
       admin: { description: 'Choose the app user who owns this bookmark.' },
     },
-    {
-      type: 'row',
-      fields: [
-        { name: 'itemType', type: 'select', options: ['knapp', 'news'], required: true },
-        { name: 'itemId', type: 'text', required: true },
-      ],
-    },
+    { name: 'itemType', type: 'select', options: ['knapp', 'news'], required: true },
+    { name: 'itemId', type: 'text', required: true },
   ],
 }

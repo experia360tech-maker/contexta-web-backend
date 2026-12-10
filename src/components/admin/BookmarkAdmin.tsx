@@ -1,13 +1,6 @@
 'use client'
 
-import {
-  SaveButton,
-  toast,
-  useConfig,
-  useDocumentInfo,
-  useListDrawerContext,
-  useListQuery,
-} from '@payloadcms/ui'
+import { toast, useConfig, useListDrawerContext, useListQuery } from '@payloadcms/ui'
 import { useState } from 'react'
 
 export function BookmarkListDescription() {
@@ -66,19 +59,5 @@ export function BookmarkExportButton() {
         {exporting ? 'Export…' : 'Export'}
       </span>
     </button>
-  )
-}
-
-export function BookmarkSaveButton() {
-  const { id } = useDocumentInfo()
-  return <SaveButton label={id == null ? 'Save Bookmark' : undefined} />
-}
-
-export function BookmarkDetailsHeading() {
-  return (
-    <div className="bookmark-details-heading">
-      <h2>Bookmark Details</h2>
-      <p>Link an app user to a specific knapp or news item.</p>
-    </div>
   )
 }

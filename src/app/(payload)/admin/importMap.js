@@ -1,9 +1,12 @@
+import { UserProfileHeading as UserProfileHeading_0e9d7cb7ace63db70a329837ef50d4e4 } from '@/components/admin/UserCreateForm'
+import { UserStatusField as UserStatusField_0e9d7cb7ace63db70a329837ef50d4e4 } from '@/components/admin/UserCreateForm'
 import { default as default_408f7690f31391caa0727fa53903be14 } from '@/components/admin/CollectionRowActions'
 import { default as default_1b281bd969221372eeeb5395eb2838a8 } from '@/components/admin/CollectionListCreate'
+import { default as default_7c1c696461701d7b52be948f8e2fde5e } from '@/components/admin/CollectionTableSummary'
 import { default as default_7b4a5227164ddf4c124d7077a78dd705 } from '@/components/admin/CollectionCreateControls'
-import { BookmarkDetailsHeading as BookmarkDetailsHeading_396c0ba56351348679d6d5af6f1cb413 } from '@/components/admin/BookmarkAdmin'
+import { default as default_8ada59e36d652917423d4941be257819 } from '@/components/admin/CollectionListView'
+import { default as default_252bde32bc2a72d10a500a4a28895b32 } from '@/components/admin/CollectionFormHeading'
 import { BookmarkListDescription as BookmarkListDescription_396c0ba56351348679d6d5af6f1cb413 } from '@/components/admin/BookmarkAdmin'
-import { BookmarkSaveButton as BookmarkSaveButton_396c0ba56351348679d6d5af6f1cb413 } from '@/components/admin/BookmarkAdmin'
 import { default as default_94cd2d7b11456517091d4fcec929994d } from '@/components/admin/AdminNavFooter'
 import { default as default_89344134860f9bc63867ffefbf33f214 } from '@/components/admin/BeforeLogin'
 import { default as default_497140bf6739664ec8c37e11e669d7a0 } from '@/components/admin/AdminNavBrand'
@@ -11,12 +14,15 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/admin/UserCreateForm#UserProfileHeading": UserProfileHeading_0e9d7cb7ace63db70a329837ef50d4e4,
+  "@/components/admin/UserCreateForm#UserStatusField": UserStatusField_0e9d7cb7ace63db70a329837ef50d4e4,
   "@/components/admin/CollectionRowActions#default": default_408f7690f31391caa0727fa53903be14,
   "@/components/admin/CollectionListCreate#default": default_1b281bd969221372eeeb5395eb2838a8,
+  "@/components/admin/CollectionTableSummary#default": default_7c1c696461701d7b52be948f8e2fde5e,
   "@/components/admin/CollectionCreateControls#default": default_7b4a5227164ddf4c124d7077a78dd705,
-  "@/components/admin/BookmarkAdmin#BookmarkDetailsHeading": BookmarkDetailsHeading_396c0ba56351348679d6d5af6f1cb413,
+  "@/components/admin/CollectionListView#default": default_8ada59e36d652917423d4941be257819,
+  "@/components/admin/CollectionFormHeading#default": default_252bde32bc2a72d10a500a4a28895b32,
   "@/components/admin/BookmarkAdmin#BookmarkListDescription": BookmarkListDescription_396c0ba56351348679d6d5af6f1cb413,
-  "@/components/admin/BookmarkAdmin#BookmarkSaveButton": BookmarkSaveButton_396c0ba56351348679d6d5af6f1cb413,
   "@/components/admin/AdminNavFooter#default": default_94cd2d7b11456517091d4fcec929994d,
   "@/components/admin/BeforeLogin#default": default_89344134860f9bc63867ffefbf33f214,
   "@/components/admin/AdminNavBrand#default": default_497140bf6739664ec8c37e11e669d7a0,

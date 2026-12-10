@@ -1,14 +1,11 @@
 'use client'
 
 import {
-  ListSelection,
-  useAuth,
   useBulkUpload,
   useConfig,
   useListDrawerContext,
   useListQuery,
   useModal,
-  useSelection,
   useTableColumns,
   useTranslation,
 } from '@payloadcms/ui'
@@ -22,27 +19,19 @@ import { BookmarkExportButton } from './BookmarkAdmin'
 export default function CollectionListCreate({
   collectionSlug,
   hasCreatePermission,
-  hasDeletePermission,
-  hasTrashPermission,
   newDocumentURL,
 }: {
   collectionSlug: string
   hasCreatePermission?: boolean
-  hasDeletePermission?: boolean
-  hasTrashPermission?: boolean
   newDocumentURL?: string
 }) {
   const { isInDrawer } = useListDrawerContext()
   const pathname = usePathname()
   const { columns } = useTableColumns()
-  const { query, refineListData, isGroupingBy } = useListQuery()
-  const { permissions } = useAuth()
+  const { query, refineListData } = useListQuery()
   const { getEntityConfig } = useConfig()
-  const { count, toggleAll } = useSelection()
   const [searchActions, setSearchActions] = useState<HTMLElement | null>(null)
-  const [bulkSelectionCollection, setBulkSelectionCollection] = useState<string | null>(null)
-  const bulkSelectionActive = bulkSelectionCollection === collectionSlug
-  const { i18n, t } = useTranslation()
+  const { t } = useTranslation()
   const { openModal } = useModal()
   const { drawerSlug, setCollectionSlug, setFolderID, setOnSuccess } = useBulkUpload()
   const router = useRouter()
@@ -72,15 +61,8 @@ export default function CollectionListCreate({
     collection.upload?.bulkUpload &&
     !collection.upload.hideFileInputOnCreate,
   )
-  const canBulkEdit =
-    !collection.disableBulkEdit && permissions?.collections?.[collectionSlug]?.update
-  const canBulkDelete = !collection.disableBulkDelete && (hasDeletePermission || hasTrashPermission)
-  const canBulkSelect = !isGroupingBy && Boolean(canBulkEdit || canBulkDelete)
   const canExport = collectionSlug === 'bookmarks'
-  if (!canCreate && !canBulkUpload && !canBulkSelect && !canExport) return null
-
-  const plural = collection.labels.plural
-  const label = typeof plural === 'string' ? plural : (plural[i18n.language] ?? collectionSlug)
+  if (!canCreate && !canBulkUpload && !canExport) return null
 
   function openBulkUpload() {
     setCollectionSlug(collectionSlug)
@@ -92,19 +74,6 @@ export default function CollectionListCreate({
   const toolbar = (
     <div className="collection-list-toolbar">
       {canExport && <BookmarkExportButton />}
-      {canBulkSelect && (
-        <button
-          aria-pressed={bulkSelectionActive}
-          className="collection-list-bulk collection-list-bulk-toggle"
-          onClick={() => {
-            if (bulkSelectionActive && count > 0) toggleAll()
-            setBulkSelectionCollection(bulkSelectionActive ? null : collectionSlug)
-          }}
-          type="button"
-        >
-          {bulkSelectionActive ? 'Done' : 'Bulk actions'}
-        </button>
-      )}
       {canBulkUpload && (
         <button
           aria-label={t('upload:bulkUpload')}
@@ -144,19 +113,6 @@ export default function CollectionListCreate({
         }}
       />
       {searchActions?.isConnected ? createPortal(toolbar, searchActions) : toolbar}
-      {canBulkSelect && bulkSelectionActive && count > 0 && (
-        <div className="collection-list-selected-actions">
-          <ListSelection
-            collectionConfig={collection}
-            disableBulkDelete={collection.disableBulkDelete}
-            disableBulkEdit={collection.disableBulkEdit}
-            hasDeletePermission={hasDeletePermission}
-            hasTrashPermission={hasTrashPermission}
-            label={label}
-            modalPrefix="collection-toolbar"
-          />
-        </div>
-      )}
     </>
   )
 }

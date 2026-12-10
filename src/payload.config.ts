@@ -14,6 +14,7 @@ import { NewsItems } from './collections/NewsItems'
 import { AppUsers } from './collections/AppUsers'
 import { Bookmarks } from './collections/Bookmarks'
 import { QuizAttempts } from './collections/QuizAttempts'
+import { applyAdminFormLayout } from './collections/adminFormLayout'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -44,7 +45,7 @@ export default buildConfig({
   collections: collections.map((collection) => ({
     ...collection,
     fields: [
-      ...collection.fields,
+      ...applyAdminFormLayout(collection.slug, collection.fields),
       {
         name: 'actions',
         label: 'Action',
@@ -59,8 +60,16 @@ export default buildConfig({
       defaultColumns: [...(collection.admin?.defaultColumns ?? []), 'actions'],
       components: {
         ...collection.admin?.components,
+        views: {
+          ...collection.admin?.components?.views,
+          list: {
+            ...collection.admin?.components?.views?.list,
+            Component: '@/components/admin/CollectionListView',
+          },
+        },
         beforeListTable: [
           '@/components/admin/CollectionListCreate',
+          '@/components/admin/CollectionTableSummary',
           ...(collection.admin?.components?.beforeListTable ?? []),
         ],
         edit: {

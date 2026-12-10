@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+const userCreateForm = '@/components/admin/UserCreateForm'
+
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
@@ -10,11 +12,20 @@ export const Users: CollectionConfig = {
   },
   auth: true,
   fields: [
-    { name: 'name', type: 'text' },
+    {
+      name: 'profileHeading',
+      type: 'ui',
+      admin: {
+        disableListColumn: true,
+        components: { Field: `${userCreateForm}#UserProfileHeading` },
+      },
+    },
+    { name: 'name', type: 'text', label: 'Full Name', admin: { className: 'user-create-name' } },
     {
       name: 'role',
       type: 'select',
       defaultValue: 'writer',
+      admin: { className: 'user-create-role' },
       required: true,
       options: ['admin', 'editor', 'reviewer', 'writer'],
     },
@@ -22,6 +33,7 @@ export const Users: CollectionConfig = {
       name: 'status',
       type: 'select',
       defaultValue: 'active',
+      admin: { components: { Field: `${userCreateForm}#UserStatusField` } },
       required: true,
       options: [
         { label: 'Active', value: 'active' },
