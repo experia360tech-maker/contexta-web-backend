@@ -11,6 +11,9 @@ import { Categories } from './collections/Categories'
 import { Knapps } from './collections/Knapps'
 import { Quizzes } from './collections/Quizzes'
 import { NewsItems } from './collections/NewsItems'
+import { AppUsers } from './collections/AppUsers'
+import { Bookmarks } from './collections/Bookmarks'
+import { QuizAttempts } from './collections/QuizAttempts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -24,7 +27,18 @@ export default buildConfig({
     },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Users, Media, Categories, Knapps, Quizzes, NewsItems],
+  // collections: [Users, Media, Categories, Knapps, Quizzes, NewsItems],
+  collections: [
+    Users,
+    Media,
+    Categories,
+    Knapps,
+    Quizzes,
+    NewsItems,
+    AppUsers,
+    Bookmarks,
+    QuizAttempts,
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
