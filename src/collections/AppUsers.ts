@@ -10,5 +10,22 @@ export const AppUsers: CollectionConfig = {
     lockTime: 10 * 60 * 1000, // 10 minutes
   },
   access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
-  fields: [{ name: 'name', type: 'text' }],
+  fields: [
+    { name: 'name', type: 'text' },
+    { name: 'lastLoginAt', type: 'date', admin: { readOnly: true, position: 'sidebar' } },
+    {
+      name: 'lastDevice',
+      type: 'group',
+      admin: { readOnly: true, description: 'Sent by the mobile app at login / register' },
+      fields: [
+        { name: 'appVersion', type: 'text' },
+        { name: 'deviceBrand', type: 'text' },
+        { name: 'deviceManufacturer', type: 'text' },
+        { name: 'deviceOs', type: 'text' },
+        { name: 'deviceModel', type: 'text' },
+        { name: 'deviceVersion', type: 'text' },
+        { name: 'deviceSdkVersion', type: 'text' },
+      ],
+    },
+  ],
 }

@@ -4,6 +4,7 @@ export const NewsItems: CollectionConfig = {
   slug: 'news-items',
   admin: { useAsTitle: 'headline', defaultColumns: ['headline', 'source', 'publishedAt'] },
   access: { read: () => true },
+  indexes: [{ fields: ['url'], unique: true }], // the same story is never saved twice
   fields: [
     { name: 'headline', type: 'text', required: true },
     { name: 'snippet', type: 'textarea' },

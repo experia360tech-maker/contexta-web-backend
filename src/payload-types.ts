@@ -289,6 +289,19 @@ export interface NewsItem {
 export interface AppUser {
   id: string;
   name?: string | null;
+  lastLoginAt?: string | null;
+  /**
+   * Sent by the mobile app at login / register
+   */
+  lastDevice?: {
+    appVersion?: string | null;
+    deviceBrand?: string | null;
+    deviceManufacturer?: string | null;
+    deviceOs?: string | null;
+    deviceModel?: string | null;
+    deviceVersion?: string | null;
+    deviceSdkVersion?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -580,6 +593,18 @@ export interface NewsItemsSelect<T extends boolean = true> {
  */
 export interface AppUsersSelect<T extends boolean = true> {
   name?: T;
+  lastLoginAt?: T;
+  lastDevice?:
+    | T
+    | {
+        appVersion?: T;
+        deviceBrand?: T;
+        deviceManufacturer?: T;
+        deviceOs?: T;
+        deviceModel?: T;
+        deviceVersion?: T;
+        deviceSdkVersion?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;

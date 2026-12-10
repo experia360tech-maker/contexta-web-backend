@@ -13,9 +13,11 @@
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/seed.ts"
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/seed.ts",
+    "fetch-news": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/fetch-news.ts"
   },
   "dependencies": {
+    "@payloadcms/db-mongodb": "3.95.0",
     "@payloadcms/next": "3.95.0",
     "@payloadcms/richtext-lexical": "3.95.0",
     "@payloadcms/ui": "3.95.0",
@@ -26,8 +28,8 @@
     "payload": "3.95.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.4",
-    "@payloadcms/db-mongodb": "3.95.0"
+    "rss-parser": "^3.13.0",
+    "sharp": "0.35.4"
   },
   "devDependencies": {
     "@types/node": "22.19.9",
