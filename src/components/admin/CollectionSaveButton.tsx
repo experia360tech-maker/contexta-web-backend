@@ -1,0 +1,13 @@
+'use client'
+
+import { SaveButton, useDocumentInfo, useEditDepth, useTranslation } from '@payloadcms/ui'
+
+export default function CollectionSaveButton() {
+  const { docConfig, id } = useDocumentInfo()
+  const { i18n } = useTranslation()
+  const depth = useEditDepth()
+  const singular = docConfig && 'labels' in docConfig ? docConfig.labels.singular : undefined
+  const label = typeof singular === 'string' ? singular : singular?.[i18n.language]
+
+  return <SaveButton label={id == null && depth <= 1 && label ? `Save ${label}` : undefined} />
+}

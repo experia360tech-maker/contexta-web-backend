@@ -153,6 +153,8 @@ export interface AppUserAuthOperations {
   };
 }
 /**
+ * Manage workspace members, admin roles, and account access across Contexta.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -160,6 +162,7 @@ export interface User {
   id: string;
   name?: string | null;
   role: 'admin' | 'editor' | 'reviewer' | 'writer';
+  status: 'active' | 'locked';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -402,6 +405,9 @@ export interface AppUser {
  */
 export interface Bookmark {
   id: string;
+  /**
+   * Choose the app user who owns this bookmark.
+   */
   user: string | AppUser;
   itemType: 'knapp' | 'news';
   itemId: string;
@@ -547,6 +553,7 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

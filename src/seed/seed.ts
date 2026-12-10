@@ -24,13 +24,14 @@ async function seed() {
     await payload.update({
       collection: 'users',
       id: found.docs[0].id,
-      data: { password: adminPassword, role: 'admin' },
+      data: { password: adminPassword, role: 'admin', status: 'active' },
     })
     console.log(`Admin password reset for ${adminEmail}`)
   } else {
     await payload.create({
       collection: 'users',
-      data: { email: adminEmail, password: adminPassword, name: 'Admin', role: 'admin' },
+      draft: false,
+      data: { email: adminEmail, password: adminPassword, name: 'Admin', role: 'admin', status: 'active' },
     })
     console.log(`Admin created: ${adminEmail}`)
   }
@@ -52,11 +53,13 @@ async function seed() {
   if (users.totalDocs === 0) {
     await payload.create({
       collection: 'users',
+      draft: false,
       data: {
         email: process.env.ADMIN_EMAIL || 'admin@example.com',
         password: process.env.ADMIN_PASSWORD || 'ChangeMe123!',
         name: 'Admin',
         role: 'admin',
+        status: 'active',
       },
     })
   }
