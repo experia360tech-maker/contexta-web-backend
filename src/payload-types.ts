@@ -72,6 +72,7 @@ export interface Config {
     media: Media;
     categories: Category;
     knapps: Knapp;
+    'current-affairs': CurrentAffair;
     quizzes: Quiz;
     'news-items': NewsItem;
     'app-users': AppUser;
@@ -88,6 +89,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     knapps: KnappsSelect<false> | KnappsSelect<true>;
+    'current-affairs': CurrentAffairsSelect<false> | CurrentAffairsSelect<true>;
     quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
     'news-items': NewsItemsSelect<false> | NewsItemsSelect<true>;
     'app-users': AppUsersSelect<false> | AppUsersSelect<true>;
@@ -247,12 +249,84 @@ export interface Knapp {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "current-affairs".
+ */
+export interface CurrentAffair {
+  id: string;
+  title: string;
+  summary: string;
+  sourceName: string;
+  sourceUrl: string;
+  examCategory: 'upsc' | 'mpsc' | 'both';
+  subject:
+    | 'history'
+    | 'geography'
+    | 'polity'
+    | 'economy'
+    | 'science-tech'
+    | 'environment'
+    | 'international-relations'
+    | 'social-issues'
+    | 'governance'
+    | 'other';
+  introduction: string;
+  background?: string | null;
+  importantFacts?:
+    | {
+        fact: string;
+        id?: string | null;
+      }[]
+    | null;
+  governmentDecisions?: string | null;
+  impact?: string | null;
+  challenges?: string | null;
+  wayForward?: string | null;
+  prelimsRelevance?: string | null;
+  mainsRelevance?: string | null;
+  keywords?:
+    | {
+        keyword: string;
+        id?: string | null;
+      }[]
+    | null;
+  references?:
+    | {
+        title: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  status: 'draft' | 'in_review' | 'published';
+  publishedAt?: string | null;
+  author?: (string | null) | User;
+  reviewer?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quizzes".
  */
 export interface Quiz {
   id: string;
   title: string;
   knapp?: (string | null) | Knapp;
+  examCategory?: ('upsc' | 'mpsc' | 'both') | null;
+  subject?:
+    | (
+        | 'history'
+        | 'geography'
+        | 'polity'
+        | 'economy'
+        | 'science-tech'
+        | 'environment'
+        | 'current-affairs'
+        | 'general-studies'
+      )
+    | null;
+  difficulty?: ('easy' | 'medium' | 'hard') | null;
+  source?: string | null;
+  isDaily?: boolean | null;
   questions: {
     text: string;
     options: {
@@ -389,6 +463,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'knapps';
         value: string | Knapp;
+      } | null)
+    | ({
+        relationTo: 'current-affairs';
+        value: string | CurrentAffair;
       } | null)
     | ({
         relationTo: 'quizzes';
@@ -550,11 +628,61 @@ export interface KnappsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "current-affairs_select".
+ */
+export interface CurrentAffairsSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  sourceName?: T;
+  sourceUrl?: T;
+  examCategory?: T;
+  subject?: T;
+  introduction?: T;
+  background?: T;
+  importantFacts?:
+    | T
+    | {
+        fact?: T;
+        id?: T;
+      };
+  governmentDecisions?: T;
+  impact?: T;
+  challenges?: T;
+  wayForward?: T;
+  prelimsRelevance?: T;
+  mainsRelevance?: T;
+  keywords?:
+    | T
+    | {
+        keyword?: T;
+        id?: T;
+      };
+  references?:
+    | T
+    | {
+        title?: T;
+        url?: T;
+        id?: T;
+      };
+  status?: T;
+  publishedAt?: T;
+  author?: T;
+  reviewer?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quizzes_select".
  */
 export interface QuizzesSelect<T extends boolean = true> {
   title?: T;
   knapp?: T;
+  examCategory?: T;
+  subject?: T;
+  difficulty?: T;
+  source?: T;
+  isDaily?: T;
   questions?:
     | T
     | {

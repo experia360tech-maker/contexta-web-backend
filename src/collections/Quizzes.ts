@@ -7,6 +7,46 @@ export const Quizzes: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     { name: 'knapp', type: 'relationship', relationTo: 'knapps' },
+
+    {
+      name: 'examCategory',
+      type: 'select',
+      options: [
+        { label: 'UPSC', value: 'upsc' },
+        { label: 'MPSC', value: 'mpsc' },
+        { label: 'Both', value: 'both' },
+      ],
+    },
+    {
+      name: 'subject',
+      type: 'select',
+      options: [
+        { label: 'History', value: 'history' },
+        { label: 'Geography', value: 'geography' },
+        { label: 'Polity', value: 'polity' },
+        { label: 'Economy', value: 'economy' },
+        { label: 'Science and Technology', value: 'science-tech' },
+        { label: 'Environment', value: 'environment' },
+        { label: 'Current Affairs', value: 'current-affairs' },
+        { label: 'General Studies', value: 'general-studies' },
+      ],
+    },
+    {
+      name: 'difficulty',
+      type: 'select',
+      options: [
+        { label: 'Easy', value: 'easy' },
+        { label: 'Medium', value: 'medium' },
+        { label: 'Hard', value: 'hard' },
+      ],
+    },
+    { name: 'source', type: 'text' },
+    {
+      name: 'isDaily',
+      type: 'checkbox',
+      defaultValue: true,
+    },
+
     {
       name: 'questions',
       type: 'array',

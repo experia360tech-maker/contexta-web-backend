@@ -14,6 +14,7 @@ import { NewsItems } from './collections/NewsItems'
 import { AppUsers } from './collections/AppUsers'
 import { Bookmarks } from './collections/Bookmarks'
 import { QuizAttempts } from './collections/QuizAttempts'
+import { CurrentAffairs } from './collections/CurrentAffairs'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -27,12 +28,12 @@ export default buildConfig({
     },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  // collections: [Users, Media, Categories, Knapps, Quizzes, NewsItems],
   collections: [
     Users,
     Media,
     Categories,
     Knapps,
+    CurrentAffairs,
     Quizzes,
     NewsItems,
     AppUsers,

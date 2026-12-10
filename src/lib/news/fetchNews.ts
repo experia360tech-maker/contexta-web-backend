@@ -2,7 +2,13 @@ import type { Payload } from 'payload'
 import { FEEDS, MAX_AGE_DAYS, MAX_ITEMS_PER_FEED } from './feeds'
 import { parser, pickCategory, toDraft, type NewsDraft } from './parse'
 
-export type FeedResult = { source: string; found: number; added: number; fixed: number; error?: string }
+export type FeedResult = {
+  source: string
+  found: number
+  added: number
+  fixed: number
+  error?: string
+}
 
 // Fetches every feed in feeds.ts and saves new stories into the "news-items" collection.
 // A story that is already saved (same URL) is skipped. One broken feed does not stop the others.
@@ -11,7 +17,12 @@ export async function fetchAllFeeds(
   payload: Payload,
   opts: { recategorize?: boolean } = {},
 ): Promise<FeedResult[]> {
-  const cats = await payload.find({ collection: 'categories', limit: 100, pagination: false, depth: 0 })
+  const cats = await payload.find({
+    collection: 'categories',
+    limit: 100,
+    pagination: false,
+    depth: 0,
+  })
   const catId = new Map(cats.docs.map((c) => [c.slug, String(c.id)]))
   const results: FeedResult[] = []
 
@@ -38,7 +49,9 @@ export async function fetchAllFeeds(
       let added = 0
       let fixed = 0
       for (const d of drafts) {
-        const slug = pickCategory(feed, d.url)
+        // const slug = pickCategory(feed, d.url)
+        const slug = pickCategory(feed, d.url, d.headline, d.snippet)
+        // const slug = pickCategory(feed, d.url, d.headline, d.snippet)
         const wanted = slug ? catId.get(slug) : undefined
         const current = have.get(d.url)
 
@@ -46,14 +59,24 @@ export async function fetchAllFeeds(
           if (opts.recategorize) {
             const now = current.category ? String(current.category) : undefined
             if (now !== wanted) {
-              await payload.update({ collection: 'news-items', id: current.id, data: { category: wanted ?? null } })
+              await payload.update({
+                collection: 'news-items',
+                id: current.id,
+                data: { category: wanted ?? null },
+              })
               fixed += 1
             }
           }
           continue
         }
         try {
-          await payload.create({ collection: 'news-items', data: { ...d, category: wanted } })
+          await payload.create({
+            collection: 'news-items',
+            data: {
+              ...d,
+              category: wanted ?? null,
+            },
+          })
           added += 1
         } catch {
           // most likely a duplicate saved by a parallel run; skip it
@@ -62,7 +85,10 @@ export async function fetchAllFeeds(
       results.push({ source: feed.source, found: drafts.length, added, fixed })
     } catch (e) {
       results.push({
-        source: feed.source, found: 0, added: 0, fixed: 0,
+        source: feed.source,
+        found: 0,
+        added: 0,
+        fixed: 0,
         error: e instanceof Error ? e.message : 'failed',
       })
     }

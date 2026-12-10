@@ -8,19 +8,21 @@
 // Category values must match a slug in your Categories collection. A slug that does not exist is ignored.
 // Check each publisher's terms before using their feed in a public app.
 export type CategoryRule = { contains: string; category: string }
-export type Feed = { source: string; url: string; category?: string; categoryRules?: CategoryRule[] }
+export type Feed = {
+  source: string
+  url: string
+  category?: string
+  categoryRules?: CategoryRule[]
+}
 
 export const FEEDS: Feed[] = [
   {
     source: 'The Hindu',
     url: 'https://www.thehindu.com/news/national/feeder/default.rss',
     categoryRules: [
-      { contains: '/news/national/', category: 'politics' },
       { contains: '/news/international/', category: 'world' },
       { contains: '/business/', category: 'business' },
       { contains: '/sci-tech/', category: 'technology' },
-      { contains: '/sport/', category: 'sports' },
-      { contains: '/entertainment/', category: 'entertainment' },
       { contains: '/news/cities/', category: 'society' },
     ],
   },
@@ -29,15 +31,11 @@ export const FEEDS: Feed[] = [
     url: 'https://indianexpress.com/feed/',
     categoryRules: [
       { contains: '/article/political-pulse/', category: 'politics' },
-      { contains: '/article/india/', category: 'politics' },
       { contains: '/article/world/', category: 'world' },
       { contains: '/article/business/', category: 'business' },
       { contains: '/article/technology/', category: 'technology' },
-      { contains: '/article/sports/', category: 'sports' },
-      { contains: '/article/entertainment/', category: 'entertainment' },
     ],
   },
-  // { source: 'Publisher name', url: 'https://.../business.rss', category: 'business' },
 ]
 
 export const MAX_ITEMS_PER_FEED = 20 // newest items taken from each feed per run

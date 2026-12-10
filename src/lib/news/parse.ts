@@ -44,7 +44,8 @@ export function normalizeUrl(link: string): string {
   try {
     const u = new URL(link)
     u.hash = ''
-    for (const k of [...u.searchParams.keys()]) if (k.toLowerCase().startsWith('utm_')) u.searchParams.delete(k)
+    for (const k of [...u.searchParams.keys()])
+      if (k.toLowerCase().startsWith('utm_')) u.searchParams.delete(k)
     return u.toString()
   } catch {
     return link
@@ -63,14 +64,27 @@ function imageOf(item: ParsedItem): string {
 }
 
 // Turns one RSS item into a News item. Returns null if it has no usable title or link.
-export function toDraft(item: ParsedItem, source: string, maxAgeDays: number): NewsDraft | null {
+
+export function toDraft(
+  item: ParsedItem,
+  source: string,
+  maxAgeDays: number,
+  options: { useCurrentDateWhenMissing?: boolean } = {},
+): NewsDraft | null {
   const headline = clean(item.title).slice(0, 300)
   const url = isHttp(item.link) ? normalizeUrl(item.link!) : ''
+
   if (!headline || !url) return null
 
-  const date = item.isoDate ? new Date(item.isoDate) : new Date()
-  const when = Number.isNaN(date.getTime()) ? new Date() : date
-  if (Date.now() - when.getTime() > maxAgeDays * 86_400_000) return null
+  const parsedDate = item.isoDate ? new Date(item.isoDate) : null
+
+  const validDate = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : null
+
+  const when = validDate ?? new Date()
+
+  if (when && Date.now() - when.getTime() > maxAgeDays * 86_400_000) {
+    return null
+  }
 
   return {
     headline,
@@ -78,15 +92,196 @@ export function toDraft(item: ParsedItem, source: string, maxAgeDays: number): N
     source,
     url,
     imageUrl: imageOf(item),
+    // ...(when ? { publishedAt: when.toISOString() } : {}),
     publishedAt: when.toISOString(),
   }
 }
 
 // Picks the category slug for a story: first matching rule, else the feed default, else undefined.
+// Picks a category using URL first, then headline and snippet.
+
+// Picks a category using the article URL, headline and snippet.
+
 export function pickCategory(
-  feed: { category?: string; categoryRules?: { contains: string; category: string }[] },
+  feed: {
+    category?: string
+    categoryRules?: { contains: string; category: string }[]
+  },
   url: string,
+  headline = '',
+  snippet = '',
 ): string | undefined {
-  const hit = feed.categoryRules?.find((r) => url.includes(r.contains))
-  return hit?.category ?? feed.category
+  const articleUrl = url.toLowerCase()
+
+  // 1. First check the feed-specific URL rules.
+  const feedHit = feed.categoryRules?.find((rule) =>
+    articleUrl.includes(rule.contains.toLowerCase()),
+  )
+
+  if (feedHit) return feedHit.category
+
+  // 2. Check common article URL patterns.
+  const urlRules: { category: string; paths: string[] }[] = [
+    {
+      category: 'law',
+      paths: ['/article/legal-news/', '/legal/'],
+    },
+    {
+      category: 'politics',
+      paths: ['/article/political-pulse/', '/article/politics/', '/article/elections/'],
+    },
+    {
+      category: 'business',
+      paths: ['/article/business/'],
+    },
+    {
+      category: 'technology',
+      paths: ['/article/technology/'],
+    },
+    {
+      category: 'world',
+      paths: ['/article/world/'],
+    },
+  ]
+
+  for (const rule of urlRules) {
+    if (rule.paths.some((path) => articleUrl.includes(path))) {
+      return rule.category
+    }
+  }
+
+  // 3. Check headline and snippet keywords.
+  const text = `${headline} ${snippet}`.toLowerCase()
+
+  const rules: { category: string; keywords: string[] }[] = [
+    {
+      category: 'budget',
+      keywords: ['union budget', 'budget allocation', 'fiscal deficit', 'budget speech'],
+    },
+    {
+      category: 'law',
+      keywords: [
+        'supreme court',
+        'high court',
+        'court ruling',
+        'court order',
+        'legal case',
+        'legal probe',
+        'judiciary',
+        'law ministry',
+        'dismissal upheld',
+        'court directs',
+      ],
+    },
+    {
+      category: 'environment',
+      keywords: [
+        'climate change',
+        'global warming',
+        'pollution',
+        'sewage discharge',
+        'sewage into',
+        'contaminated water',
+        'water pollution',
+        'river pollution',
+        'wildlife',
+        'biodiversity',
+        'forest conservation',
+      ],
+    },
+    {
+      category: 'technology',
+      keywords: [
+        'artificial intelligence',
+        'cybersecurity',
+        'cyber security',
+        'semiconductor',
+        'space technology',
+        'space ventures',
+        'technology',
+        'digital technology',
+        'ai-discovered',
+        'web servers',
+      ],
+    },
+    {
+      category: 'business',
+      keywords: [
+        'stock market',
+        'rbi',
+        'inflation',
+        'gdp',
+        'company earnings',
+        'trade deficit',
+        'economy',
+        'airline',
+        'airlines',
+        'gulf carriers',
+        'airport slots',
+        'aviation',
+        'corporate',
+        'investment',
+      ],
+    },
+    {
+      category: 'world',
+      keywords: [
+        'united states',
+        'china',
+        'pakistan',
+        'united nations',
+        'international relations',
+        'foreign policy',
+        'global summit',
+        'bilateral relations',
+        'international partnership',
+      ],
+    },
+    {
+      category: 'politics',
+      keywords: [
+        'election',
+        'assembly poll',
+        'poll preparedness',
+        'delimitation',
+        'election commission',
+        'eci',
+        'parliament',
+        'prime minister',
+        'chief minister',
+        'political party',
+        'lok sabha',
+        'rajya sabha',
+        'government policy',
+        'political meeting',
+      ],
+    },
+    {
+      category: 'society',
+      keywords: [
+        'drinking water',
+        'water supply',
+        'education',
+        'school',
+        'university',
+        'public library',
+        'public libraries',
+        'farmers',
+        'public transport',
+        'social welfare',
+        'housing project',
+        'civic amenities',
+        'public services',
+      ],
+    },
+  ]
+
+  for (const rule of rules) {
+    if (rule.keywords.some((keyword) => text.includes(keyword))) {
+      return rule.category
+    }
+  }
+
+  // 4. Use the feed default, if one exists.
+  return feed.category
 }
