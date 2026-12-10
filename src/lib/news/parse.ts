@@ -81,3 +81,12 @@ export function toDraft(item: ParsedItem, source: string, maxAgeDays: number): N
     publishedAt: when.toISOString(),
   }
 }
+
+// Picks the category slug for a story: first matching rule, else the feed default, else undefined.
+export function pickCategory(
+  feed: { category?: string; categoryRules?: { contains: string; category: string }[] },
+  url: string,
+): string | undefined {
+  const hit = feed.categoryRules?.find((r) => url.includes(r.contains))
+  return hit?.category ?? feed.category
+}
