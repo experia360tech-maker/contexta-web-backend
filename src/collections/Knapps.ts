@@ -2,7 +2,13 @@ import type { CollectionConfig } from 'payload'
 
 export const Knapps: CollectionConfig = {
   slug: 'knapps',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'category', 'status', 'publishedAt'] },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: [
+      'title', 'category', 'image', 'imageUrl', 'summary', 'readTimeMin', 'what', 'why', 'when', 'where', 'who', 'how',
+      'references', 'related', 'status', 'publishedAt', 'author', 'reviewer', 'createdAt', 'updatedAt',
+    ],
+  },
   access: {
     // Logged-in editorial users see everything; the public only sees published Knapps.
     read: ({ req }) => (req.user ? true : { status: { equals: 'published' } }),

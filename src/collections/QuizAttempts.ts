@@ -4,7 +4,7 @@ import { isStaff } from '@/lib/access'
 // One row per quiz attempt. Best score and attempt count are calculated from these rows.
 export const QuizAttempts: CollectionConfig = {
   slug: 'quiz-attempts',
-  admin: { group: 'App users', defaultColumns: ['user', 'quizId', 'score', 'total', 'createdAt'] },
+  admin: { group: 'App users', defaultColumns: ['user', 'quizId', 'score', 'total', 'createdAt', 'updatedAt'] },
   access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
   indexes: [{ fields: ['user', 'quizId'] }],
   fields: [

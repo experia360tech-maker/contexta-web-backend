@@ -1,7 +1,7 @@
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type CollectionConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
@@ -18,27 +18,61 @@ import { QuizAttempts } from './collections/QuizAttempts'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const collections: CollectionConfig[] = [
+  Users,
+  Media,
+  Categories,
+  Knapps,
+  Quizzes,
+  NewsItems,
+  AppUsers,
+  Bookmarks,
+  QuizAttempts,
+]
+
 export default buildConfig({
   admin: {
     user: Users.slug,
     theme: 'light',
     components: {
       beforeLogin: ['@/components/admin/BeforeLogin'],
+      beforeNav: ['@/components/admin/AdminNavBrand'],
+      afterNav: ['@/components/admin/AdminNavFooter'],
     },
     importMap: { baseDir: path.resolve(dirname) },
   },
-  // collections: [Users, Media, Categories, Knapps, Quizzes, NewsItems],
-  collections: [
-    Users,
-    Media,
-    Categories,
-    Knapps,
-    Quizzes,
-    NewsItems,
-    AppUsers,
-    Bookmarks,
-    QuizAttempts,
-  ],
+  collections: collections.map((collection) => ({
+    ...collection,
+    fields: [
+      ...collection.fields,
+      {
+        name: 'actions',
+        label: 'Action',
+        type: 'ui',
+        admin: {
+          components: { Cell: '@/components/admin/CollectionRowActions' },
+        },
+      },
+    ],
+    admin: {
+      ...collection.admin,
+      defaultColumns: [...(collection.admin?.defaultColumns ?? []), 'actions'],
+      components: {
+        ...collection.admin?.components,
+        beforeListTable: [
+          '@/components/admin/CollectionListCreate',
+          ...(collection.admin?.components?.beforeListTable ?? []),
+        ],
+        edit: {
+          ...collection.admin?.components?.edit,
+          beforeDocumentControls: [
+            '@/components/admin/CollectionCreateControls',
+            ...(collection.admin?.components?.edit?.beforeDocumentControls ?? []),
+          ],
+        },
+      },
+    },
+  })),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

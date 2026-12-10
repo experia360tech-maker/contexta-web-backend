@@ -2,7 +2,10 @@ import type { CollectionConfig } from 'payload'
 
 export const NewsItems: CollectionConfig = {
   slug: 'news-items',
-  admin: { useAsTitle: 'headline', defaultColumns: ['headline', 'source', 'publishedAt'] },
+  admin: {
+    useAsTitle: 'headline',
+    defaultColumns: ['headline', 'snippet', 'source', 'url', 'imageUrl', 'category', 'publishedAt', 'createdAt', 'updatedAt'],
+  },
   access: { read: () => true },
   fields: [
     { name: 'headline', type: 'text', required: true },

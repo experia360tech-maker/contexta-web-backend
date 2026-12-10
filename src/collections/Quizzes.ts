@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 export const Quizzes: CollectionConfig = {
   slug: 'quizzes',
-  admin: { useAsTitle: 'title' },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'knapp', 'questions', 'createdAt', 'updatedAt'] },
   access: { read: () => true },
   fields: [
     { name: 'title', type: 'text', required: true },

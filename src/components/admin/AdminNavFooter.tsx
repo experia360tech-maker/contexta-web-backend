@@ -1,0 +1,35 @@
+import React from 'react'
+import { Logout } from '@payloadcms/ui'
+
+type AdminNavFooterProps = {
+  user?: {
+    name?: string | null
+    email?: string | null
+    role?: string | null
+  } | null
+}
+
+export default function AdminNavFooter({ user }: AdminNavFooterProps) {
+  const name = user?.name || user?.email || 'Admin'
+  const initials = name
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('')
+
+  return (
+    <div className="contexta-admin-footer">
+      <div className="contexta-admin-logout">
+        <Logout />
+      </div>
+      <div className="contexta-admin-profile">
+        <span className="contexta-admin-profile__avatar">{initials || 'A'}</span>
+        <span className="contexta-admin-profile__copy">
+          <strong>{name}</strong>
+          <small>{user?.role === 'admin' ? 'Super Admin' : user?.role || 'Admin'}</small>
+        </span>
+      </div>
+    </div>
+  )
+}
