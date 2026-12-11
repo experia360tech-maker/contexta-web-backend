@@ -86,7 +86,10 @@ export default buildConfig({
           ...collection.admin?.components?.views,
           list: {
             ...collection.admin?.components?.views?.list,
-            Component: '@/components/admin/CollectionListView',
+            Component:
+              collection.slug === Users.slug
+                ? '@/components/admin/AllUsersList'
+                : '@/components/admin/CollectionListView',
           },
         },
         beforeListTable: [

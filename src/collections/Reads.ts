@@ -4,7 +4,11 @@ import { isStaff } from '@/lib/access'
 // One row per (user, item) the user has opened. Used for the "Unread" tab.
 export const Reads: CollectionConfig = {
   slug: 'reads',
-  admin: { group: 'App users', defaultColumns: ['user', 'itemType', 'itemId', 'createdAt'] },
+  admin: {
+    hidden: true,
+    group: 'App users',
+    defaultColumns: ['user', 'itemType', 'itemId', 'createdAt'],
+  },
   access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
   indexes: [{ fields: ['user', 'itemType', 'itemId'], unique: true }],
   fields: [

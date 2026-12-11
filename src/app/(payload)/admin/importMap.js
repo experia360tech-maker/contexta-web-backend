@@ -4,8 +4,9 @@ import { default as default_408f7690f31391caa0727fa53903be14 } from '@/component
 import { default as default_1b281bd969221372eeeb5395eb2838a8 } from '@/components/admin/CollectionListCreate'
 import { default as default_7c1c696461701d7b52be948f8e2fde5e } from '@/components/admin/CollectionTableSummary'
 import { default as default_7b4a5227164ddf4c124d7077a78dd705 } from '@/components/admin/CollectionCreateControls'
-import { default as default_8ada59e36d652917423d4941be257819 } from '@/components/admin/CollectionListView'
+import { default as default_8145dada693a1d4555bf54552a26190b } from '@/components/admin/AllUsersList'
 import { default as default_252bde32bc2a72d10a500a4a28895b32 } from '@/components/admin/CollectionFormHeading'
+import { default as default_8ada59e36d652917423d4941be257819 } from '@/components/admin/CollectionListView'
 import { BookmarkListDescription as BookmarkListDescription_396c0ba56351348679d6d5af6f1cb413 } from '@/components/admin/BookmarkAdmin'
 import { default as default_94cd2d7b11456517091d4fcec929994d } from '@/components/admin/AdminNavFooter'
 import { default as default_89344134860f9bc63867ffefbf33f214 } from '@/components/admin/BeforeLogin'
@@ -20,8 +21,9 @@ export const importMap = {
   "@/components/admin/CollectionListCreate#default": default_1b281bd969221372eeeb5395eb2838a8,
   "@/components/admin/CollectionTableSummary#default": default_7c1c696461701d7b52be948f8e2fde5e,
   "@/components/admin/CollectionCreateControls#default": default_7b4a5227164ddf4c124d7077a78dd705,
-  "@/components/admin/CollectionListView#default": default_8ada59e36d652917423d4941be257819,
+  "@/components/admin/AllUsersList#default": default_8145dada693a1d4555bf54552a26190b,
   "@/components/admin/CollectionFormHeading#default": default_252bde32bc2a72d10a500a4a28895b32,
+  "@/components/admin/CollectionListView#default": default_8ada59e36d652917423d4941be257819,
   "@/components/admin/BookmarkAdmin#BookmarkListDescription": BookmarkListDescription_396c0ba56351348679d6d5af6f1cb413,
   "@/components/admin/AdminNavFooter#default": default_94cd2d7b11456517091d4fcec929994d,
   "@/components/admin/BeforeLogin#default": default_89344134860f9bc63867ffefbf33f214,

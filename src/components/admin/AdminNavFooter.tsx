@@ -1,5 +1,5 @@
 import React from 'react'
-import { Logout } from '@payloadcms/ui'
+import AdminLogoutButton from './AdminLogoutButton'
 
 type AdminNavFooterProps = {
   user?: {
@@ -21,7 +21,7 @@ export default function AdminNavFooter({ user }: AdminNavFooterProps) {
   return (
     <div className="contexta-admin-footer">
       <div className="contexta-admin-logout">
-        <Logout />
+        <AdminLogoutButton />
       </div>
       <div className="contexta-admin-profile">
         <span className="contexta-admin-profile__avatar">{initials || 'A'}</span>

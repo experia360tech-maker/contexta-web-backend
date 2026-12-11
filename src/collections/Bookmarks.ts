@@ -8,6 +8,7 @@ export const Bookmarks: CollectionConfig = {
   slug: 'bookmarks',
   defaultSort: '-createdAt',
   admin: {
+    hidden: true,
     group: 'App users',
     defaultColumns: ['user', 'itemType', 'itemId', 'createdAt'],
     listSearchableFields: bookmarkSearchFields,

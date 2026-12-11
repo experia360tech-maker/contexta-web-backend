@@ -121,22 +121,26 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
   outline-offset: 2px;
 }
 .contexta-admin-footer { margin-top: auto; padding: 12px 18px; }
-.contexta-admin-logout .nav__log-out {
+.contexta-admin-logout__button {
   display: flex;
   align-items: center;
+  gap: 6px;
+  width: 100%;
   min-height: 38px;
   padding: 8px 10px;
+  border: 0;
   border-radius: 6px;
+  background: transparent;
   color: #edf3fb;
-  text-decoration: none;
-}
-.contexta-admin-logout .nav__log-out svg { display: none; }
-.contexta-admin-logout .nav__log-out::after {
-  content: '⇥  Log out';
+  cursor: pointer;
   font-size: 13px;
   font-weight: 600;
 }
-.contexta-admin-logout .nav__log-out:hover { background: rgba(255, 255, 255, .1); }
+.contexta-admin-logout__button:hover { background: rgba(255, 255, 255, .1); }
+.contexta-admin-logout__button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 .contexta-admin-profile {
   display: flex;
   align-items: center;
@@ -177,6 +181,28 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
 .template-default .app-header__content { padding-inline: clamp(22px, 4vw, 56px); }
 .template-default .collection-list__wrap { padding-top: 14px; }
 .template-default .collection-list__sub-header { color: #637187; }
+
+.all-users-list__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 12px;
+
+  input,
+  button {
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--theme-elevation-200);
+    border-radius: 6px;
+    background: var(--theme-input-bg);
+    color: var(--theme-text);
+    font: inherit;
+  }
+
+  button { cursor: pointer; }
+}
+
 .template-default {
   .list-header { margin-bottom: 22px; }
 
@@ -376,6 +402,33 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
   --btn-border: 1px solid var(--brand-accent);
   border-radius: 8px;
   font-weight: 600;
+}
+
+.login__form :has(> input[name='password'] + .user-password-visibility) {
+  position: relative;
+}
+
+.login__form input[name='password'] {
+  padding-inline-end: 39px;
+}
+
+.user-password-visibility {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-inline-end: 5px;
+  bottom: 3px;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--theme-elevation-700);
+  cursor: pointer;
+
+  &:hover { background: var(--theme-elevation-100); }
+  svg { width: 16px; height: 16px; }
 }
 
 .login-brand {
@@ -817,25 +870,6 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
 
     .auth-fields__changing-password input {
       padding-inline-end: 39px;
-    }
-
-    .user-password-visibility {
-      display: grid;
-      place-items: center;
-      position: absolute;
-      inset-inline-end: 5px;
-      bottom: 3px;
-      width: 30px;
-      height: 32px;
-      padding: 0;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--theme-elevation-700);
-      cursor: pointer;
-
-      &:hover { background: var(--theme-elevation-100); }
-      svg { width: 16px; height: 16px; }
     }
 
     .user-create-name {
