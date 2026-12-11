@@ -29,6 +29,21 @@ Give these to the React Native developer. `categoryId` is the category slug (e.g
 
 Payload's own endpoints (/api/knapps, /api/categories ...) still exist for the admin/CMS.
 
+## Import current news
+
+Set `WORLD_NEWS_API_KEY` in the backend's `.env` or deployment environment, then run
+`npm run fetch-news`. With the key configured, each run requests up to 20 recent
+English-language articles from World News API alongside the RSS feeds. Set
+`WORLD_NEWS_SOURCE_COUNTRY=in` to limit World News API results to India-based publishers.
+
+Payload saves articles in the MongoDB-backed News Items collection. Both sources share
+the same URL deduplication and category rules. View imported articles in the admin panel
+under News Items or through `GET /api/mobile/news`.
+
+For recurring imports, point your scheduler at `/api/cron/fetch-news` and send
+`Authorization: Bearer <CRON_SECRET>` using the value configured on the backend.
+Choose a schedule that fits your World News API quota.
+
 ## Folder map
 ```
 src/
@@ -46,5 +61,5 @@ src/
 - NOT yet tested against a live MongoDB: run the seed and open /api/mobile/knapps to confirm.
 
 ## Next (Phase 2)
-Live news fetch job, real login for app users, search upgrade, AI assistant, caching, push, subscriptions.
+Real login for app users, search upgrade, AI assistant, caching, push, subscriptions.
 Before launch: tighten access rules per role and set a strong PAYLOAD_SECRET.
