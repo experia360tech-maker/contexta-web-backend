@@ -8,7 +8,9 @@ export const CurrentAffairs: CollectionConfig = {
     group: 'Content',
   },
   access: {
-    read: ({ req }) => (req.user ? true : { status: { equals: 'published' } }),
+    // read: ({ req }) => (req.user ? true : { status: { equals: 'published' } }),
+    read: ({ req }) =>
+      req.user?.collection === 'users' ? true : { status: { equals: 'published' } },
   },
   fields: [
     {

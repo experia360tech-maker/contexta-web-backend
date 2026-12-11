@@ -4,7 +4,7 @@ import path from 'path'
 import { buildConfig, type CollectionConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
-
+import { isStaff } from './lib/access'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
@@ -16,6 +16,8 @@ import { Bookmarks } from './collections/Bookmarks'
 import { QuizAttempts } from './collections/QuizAttempts'
 import { CurrentAffairs } from './collections/CurrentAffairs'
 import { applyAdminFormLayout } from './collections/adminFormLayout'
+import { Reads } from './collections/Reads'
+import { ReadingProgress } from './collections/ReadingProgress'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -31,6 +33,8 @@ const collections: CollectionConfig[] = [
   AppUsers,
   Bookmarks,
   QuizAttempts,
+  Reads,
+  ReadingProgress,
 ]
 
 export default buildConfig({
@@ -46,6 +50,13 @@ export default buildConfig({
   },
   collections: collections.map((collection) => ({
     ...collection,
+    access: {
+      create: isStaff,
+      read: isStaff,
+      update: isStaff,
+      delete: isStaff,
+      ...collection.access,
+    },
     fields: [
       ...applyAdminFormLayout(collection.slug, collection.fields),
       {
@@ -59,7 +70,16 @@ export default buildConfig({
     ],
     admin: {
       ...collection.admin,
-      defaultColumns: [...(collection.admin?.defaultColumns ?? []), 'actions'],
+      // defaultColumns: [...(collection.admin?.defaultColumns ?? []), 'actions'],
+      defaultColumns: [
+        ...(collection.admin?.defaultColumns ??
+          (collection.upload
+            ? ['filename', 'updatedAt']
+            : collection.admin?.useAsTitle
+              ? [collection.admin.useAsTitle, 'updatedAt']
+              : ['id', 'updatedAt'])),
+        'actions',
+      ],
       components: {
         ...collection.admin?.components,
         views: {

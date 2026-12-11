@@ -15,6 +15,8 @@ export const DELETE = async (req: Request) => {
   if (!user) return unauthorized()
   await payload.delete({ collection: 'bookmarks', where: { user: { equals: user.id } } })
   await payload.delete({ collection: 'quiz-attempts', where: { user: { equals: user.id } } })
+  await payload.delete({ collection: 'reads', where: { user: { equals: user.id } } })
+  await payload.delete({ collection: 'reading-progress', where: { user: { equals: user.id } } })
   await payload.delete({ collection: 'app-users', id: user.id })
   return json({ deleted: true })
 }

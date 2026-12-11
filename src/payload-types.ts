@@ -78,6 +78,8 @@ export interface Config {
     'app-users': AppUser;
     bookmarks: Bookmark;
     'quiz-attempts': QuizAttempt;
+    reads: Read;
+    'reading-progress': ReadingProgress;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -95,6 +97,8 @@ export interface Config {
     'app-users': AppUsersSelect<false> | AppUsersSelect<true>;
     bookmarks: BookmarksSelect<false> | BookmarksSelect<true>;
     'quiz-attempts': QuizAttemptsSelect<false> | QuizAttemptsSelect<true>;
+    reads: ReadsSelect<false> | ReadsSelect<true>;
+    'reading-progress': ReadingProgressSelect<false> | ReadingProgressSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -432,6 +436,33 @@ export interface QuizAttempt {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reads".
+ */
+export interface Read {
+  id: string;
+  user: string | AppUser;
+  itemType: 'knapp' | 'current-affair';
+  itemId: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reading-progress".
+ */
+export interface ReadingProgress {
+  id: string;
+  user: string | AppUser;
+  itemType: 'knapp' | 'current-affair';
+  itemId: string;
+  tab?: ('what' | 'why' | 'when' | 'where' | 'who' | 'how') | null;
+  scrollPercent?: number | null;
+  completed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -493,6 +524,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'quiz-attempts';
         value: string | QuizAttempt;
+      } | null)
+    | ({
+        relationTo: 'reads';
+        value: string | Read;
+      } | null)
+    | ({
+        relationTo: 'reading-progress';
+        value: string | ReadingProgress;
       } | null);
   globalSlug?: string | null;
   user:
@@ -778,6 +817,31 @@ export interface QuizAttemptsSelect<T extends boolean = true> {
   quizId?: T;
   score?: T;
   total?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reads_select".
+ */
+export interface ReadsSelect<T extends boolean = true> {
+  user?: T;
+  itemType?: T;
+  itemId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reading-progress_select".
+ */
+export interface ReadingProgressSelect<T extends boolean = true> {
+  user?: T;
+  itemType?: T;
+  itemId?: T;
+  tab?: T;
+  scrollPercent?: T;
+  completed?: T;
   updatedAt?: T;
   createdAt?: T;
 }

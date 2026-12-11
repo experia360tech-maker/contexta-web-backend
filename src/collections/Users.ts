@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isStaff } from '@/lib/access'
 
 const userCreateForm = '@/components/admin/UserCreateForm'
 
@@ -11,6 +12,7 @@ export const Users: CollectionConfig = {
     description: 'Manage workspace members, admin roles, and account access across Contexta.',
   },
   auth: true,
+  access: { read: isStaff, create: isAdmin, delete: isAdmin, update: isStaff },
   fields: [
     {
       name: 'profileHeading',
