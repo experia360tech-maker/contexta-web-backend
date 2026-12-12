@@ -9,6 +9,7 @@ import { default as default_252bde32bc2a72d10a500a4a28895b32 } from '@/component
 import { default as default_8ada59e36d652917423d4941be257819 } from '@/components/admin/CollectionListView'
 import { BookmarkListDescription as BookmarkListDescription_396c0ba56351348679d6d5af6f1cb413 } from '@/components/admin/BookmarkAdmin'
 import { default as default_94cd2d7b11456517091d4fcec929994d } from '@/components/admin/AdminNavFooter'
+import { default as default_7b57228c6f06a06348e4c53967f631ca } from '@/components/admin/DashboardStats'
 import { default as default_89344134860f9bc63867ffefbf33f214 } from '@/components/admin/BeforeLogin'
 import { default as default_497140bf6739664ec8c37e11e669d7a0 } from '@/components/admin/AdminNavBrand'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -26,6 +27,7 @@ export const importMap = {
   "@/components/admin/CollectionListView#default": default_8ada59e36d652917423d4941be257819,
   "@/components/admin/BookmarkAdmin#BookmarkListDescription": BookmarkListDescription_396c0ba56351348679d6d5af6f1cb413,
   "@/components/admin/AdminNavFooter#default": default_94cd2d7b11456517091d4fcec929994d,
+  "@/components/admin/DashboardStats#default": default_7b57228c6f06a06348e4c53967f631ca,
   "@/components/admin/BeforeLogin#default": default_89344134860f9bc63867ffefbf33f214,
   "@/components/admin/AdminNavBrand#default": default_497140bf6739664ec8c37e11e669d7a0,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

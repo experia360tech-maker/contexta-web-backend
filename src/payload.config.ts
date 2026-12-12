@@ -43,6 +43,7 @@ export default buildConfig({
     theme: 'light',
     components: {
       beforeLogin: ['@/components/admin/BeforeLogin'],
+      beforeDashboard: ['@/components/admin/DashboardStats'],
       beforeNav: ['@/components/admin/AdminNavBrand'],
       afterNav: ['@/components/admin/AdminNavFooter'],
     },
