@@ -1,3 +1,4 @@
+import { importStats } from './news/imports'
 import type { MongooseAdapter } from '@payloadcms/db-mongodb'
 import type { Payload } from 'payload'
 
@@ -42,7 +43,7 @@ export async function buildDashboard(payload: Payload) {
   const [
     categories,
     knappStatus, knappByCatStatus, knapps7, knapps30, knappDaily,
-    newsByCat, newsBySource, news24h, news7, newsDaily,
+    newsByCat, newsBySource, news24h, news7, newsDaily, imports,
     caStatus, caSubject, caExam, ca7, caFullText, caDaily,
     knappsTotal, newsTotal, caTotal, quizzesTotal, appUsers, appUsers7, bookmarks, attempts,
     knappRecent, newsRecent, caRecent,
@@ -61,6 +62,7 @@ export async function buildDashboard(payload: Payload) {
     count('news-items', { createdAt: { greater_than: since24h.toISOString() } }),
     count('news-items', { createdAt: { greater_than: since7.toISOString() } }),
     agg<Count>('news-items', daily(since14)),
+    importStats(payload, since24h),
 
     agg<Count>('current-affairs', [{ $group: { _id: '$status', count: { $sum: 1 } } }]),
     agg<Count>('current-affairs', [{ $group: { _id: '$subject', count: { $sum: 1 } } }]),
@@ -147,6 +149,7 @@ export async function buildDashboard(payload: Payload) {
     },
     news: {
       total: newsTotal,
+      imports,
       byCategory: newsByCategory,
       bySource: pairs(newsBySource, 'source'),
       addedLast24Hours: news24h,

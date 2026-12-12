@@ -1,3 +1,4 @@
+import { NewBadge } from './NewBadge'
 import React from 'react'
 import type { DashboardData } from '@/lib/dashboard'
 
@@ -113,6 +114,7 @@ const statusColors = { published: C.green, in_review: C.navy, draft: C.orange }
 
 export function DashboardView({ data }: { data: DashboardData }) {
   const { totals, needsAttention: na, knapps, news, currentAffairs: ca, users, timeline } = data
+  const { attempts, withNews, added, last } = news.imports
   const attention = na.knappsInReview + na.knappsDraft + na.currentAffairsInReview + na.currentAffairsDraft
   const when = new Date(data.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })
   const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })
@@ -132,6 +134,20 @@ export function DashboardView({ data }: { data: DashboardData }) {
         <div className="cx-card cx-kpi"><b>{totals.quizzes}</b><span>Quizzes</span></div>
         <div className="cx-card cx-kpi"><b>{totals.categories}</b><span>Categories</span></div>
         <div className="cx-card cx-kpi"><b>{totals.appUsers}</b><span>App users</span><em>+{users.newLast7Days} this week</em></div>
+      </div>
+
+      <div className="cx-card" style={{ marginBottom: 16 }}>
+        <h3>News imports · Last 24 hours</h3>
+        <div><b>{attempts}</b> fetch attempts · <b>{withNews}</b> with new articles · <b>{added}</b> articles added</div>
+        <div style={{ marginTop: 8, fontSize: 13 }}>
+          {last ? (
+            <>
+              Last fetch · {new Date(last.started).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST
+              {' · '}{last.trigger} · {last.status} · {last.added} added
+              {last.failedSources.length > 0 && <strong style={{ color: '#B3481A' }}> · Failed sources — {last.failedSources.join(', ')}</strong>}
+            </>
+          ) : 'No fetches recorded yet.'}
+        </div>
       </div>
 
       <div className="cx-attn">
@@ -206,7 +222,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
         <div className="cx-card">
           <h3>Latest news</h3>
           {news.recentlyAdded.length ? (
-            <ul>{news.recentlyAdded.map((n) => <li key={n.id}><span className="t">{n.headline}</span><span className="m">{n.source}</span></li>)}</ul>
+            <ul>{news.recentlyAdded.map((n) => <li key={n.id}><span className="t"><NewBadge publishedAt={n.publishedAt} />{n.headline}</span><span className="m">{n.source}</span></li>)}</ul>
           ) : <p className="cx-empty">No news yet.</p>}
         </div>
         <div className="cx-card">

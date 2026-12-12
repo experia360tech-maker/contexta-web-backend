@@ -40,7 +40,15 @@ Payload saves articles in the MongoDB-backed News Items collection. Both sources
 the same URL deduplication and category rules. View imported articles in the admin panel
 under News Items or through `GET /api/mobile/news`.
 
-For recurring imports, point your scheduler at `/api/cron/fetch-news` and send
+A running Next.js Node server starts an import five seconds after startup and waits
+15 minutes after each run before checking again. Automatic runs share one MongoDB
+record per 15-minute window across server instances. Allow for about 96 World News API
+requests per day if configured. The dashboard counts all fetch attempts, runs that
+added articles and articles imported over the last 24 hours, starting with this version.
+News Items defaults to newest publication first. NEW marks publication within 24 hours.
+
+On serverless or sleeping hosts, or if you already use an external scheduler,
+set NEWS_AUTO_FETCH=false and point your scheduler at `/api/cron/fetch-news` and send
 `Authorization: Bearer <CRON_SECRET>` using the value configured on the backend.
 Choose a schedule that fits your World News API quota.
 

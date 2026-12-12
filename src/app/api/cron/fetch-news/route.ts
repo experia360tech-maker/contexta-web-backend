@@ -1,5 +1,5 @@
 import { getClient, json } from '@/lib/client'
-import { fetchAllFeeds } from '@/lib/news/fetchNews'
+import { importNews } from '@/lib/news/imports'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -13,8 +13,7 @@ const run = async (req: Request) => {
     return json({ error: 'Unauthorized' }, 401)
 
   const payload = await getClient()
-  // const results = await fetchAllFeeds(payload)
-  const results = await fetchAllFeeds(payload, { recategorize: true })
+  const results = await importNews(payload, 'cron', true)
   return json({ ok: true, results })
 }
 

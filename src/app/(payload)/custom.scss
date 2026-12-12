@@ -78,6 +78,13 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
   font-size: 15px;
   line-height: 1;
 }
+#nav-dashboard {
+  display: flex;
+  align-items: center;
+  width: auto;
+  margin: 12px 14px 4px;
+}
+#nav-dashboard::before { content: '⊞'; }
 #nav-users::before { content: '♙'; }
 #nav-media::before { content: '▣'; }
 #nav-categories::before { content: '◇'; }

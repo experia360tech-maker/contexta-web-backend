@@ -1,8 +1,14 @@
+'use client'
+
 import React from 'react'
-import { NavToggler } from '@payloadcms/ui'
+import { Link, NavToggler, useConfig } from '@payloadcms/ui'
+import { usePathname } from 'next/navigation'
 import SubmitConfirmationListener from './SubmitConfirmationListener'
 
 export default function AdminNavBrand() {
+  const dashboard = useConfig().config.routes.admin
+  const active = usePathname().replace(/\/$/, '') === dashboard
+
   return (
     <>
       <SubmitConfirmationListener />
@@ -15,6 +21,14 @@ export default function AdminNavBrand() {
           <small>Admin Console</small>
         </span>
       </NavToggler>
+      <Link
+        id="nav-dashboard"
+        href={dashboard}
+        className={active ? 'nav__link active' : 'nav__link'}
+        aria-current={active ? 'page' : undefined}
+      >
+        Dashboard
+      </Link>
     </>
   )
 }
