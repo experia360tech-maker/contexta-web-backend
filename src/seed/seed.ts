@@ -126,6 +126,7 @@ async function seed() {
     await payload.create({
       collection: 'news-items',
       data: {
+        language: 'en',
         headline: n.headline,
         snippet: n.snippet,
         source: n.source,

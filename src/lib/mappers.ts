@@ -54,6 +54,7 @@ export const toCurrentAffair = (a: CurrentAffair) => ({
 export const toNews = (n: NewsItem) => ({
   id: String(n.id),
   headline: n.headline,
+  language: n.language ?? 'en',
   snippet: n.snippet ?? '',
   source: n.source,
   url: n.url,

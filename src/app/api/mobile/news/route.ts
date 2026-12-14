@@ -1,14 +1,18 @@
 import { getClient, intParam, json } from '@/lib/client'
 import { toNews } from '@/lib/mappers'
-import type { Where } from 'payload'
+import { newsLanguageFilter } from '@/lib/news/language'
 
 // GET /api/mobile/news?categoryId=politics&page=1&limit=20  (newest first)
 export const GET = async (req: Request) => {
   const sp = new URL(req.url).searchParams
   const categoryId = sp.get('categoryId')
+  const language = sp.get('language')?.trim().toLowerCase() || 'en'
+  if (!['en', 'mr', 'gu'].includes(language)) {
+    return json({ error: 'language must be en, mr or gu' }, 400)
+  }
   const payload = await getClient()
 
-  const where: Where = {}
+  const where = newsLanguageFilter(language)
   if (categoryId) {
     const cat = await payload.find({
       collection: 'categories',

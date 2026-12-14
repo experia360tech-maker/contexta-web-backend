@@ -9,6 +9,7 @@
 // Check each publisher's terms before using their feed in a public app.
 export type CategoryRule = { contains: string; category: string }
 export type Feed = {
+  language?: 'en' | 'mr' | 'gu'
   source: string
   url: string
   category?: string
@@ -16,6 +17,8 @@ export type Feed = {
 }
 
 export const FEEDS: Feed[] = [
+  { source: 'TV9 Marathi', language: 'mr', url: 'https://www.tv9marathi.com/feed' },
+  { source: 'Indian Express Gujarati', language: 'gu', url: 'https://gujarati.indianexpress.com/feed/' },
   {
     source: 'The Hindu',
     url: 'https://www.thehindu.com/news/national/feeder/default.rss',

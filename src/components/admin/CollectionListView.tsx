@@ -36,6 +36,13 @@ export default function CollectionListView(props: ComponentProps<typeof DefaultL
       className="collection-sort-headers"
       onClick={(event) => {
         if (!(event.target instanceof Element)) return
+        const row = event.target.closest('tbody tr')
+        if (row) {
+          if (event.target.closest('a, button, input, label, select, textarea, [role="button"], .cell-actions, .cell-_select')) return
+          if (!window.getSelection()?.isCollapsed) return
+          row.querySelector<HTMLButtonElement>('button.news-headline')?.click()
+          return
+        }
         const label = event.target.closest<HTMLElement>(sortLabelSelector)
         if (!label) return
         label.focus()

@@ -14,6 +14,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { transformColumnsToSearchParams } from 'payload/shared'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { newsLanguages } from '@/lib/news/language'
 import { BookmarkExportButton } from './BookmarkAdmin'
 
 export default function CollectionListCreate({
@@ -62,7 +63,9 @@ export default function CollectionListCreate({
     !collection.upload.hideFileInputOnCreate,
   )
   const canExport = collectionSlug === 'bookmarks'
-  if (!canCreate && !canBulkUpload && !canExport) return null
+  const isNews = collectionSlug === 'news-items'
+  const language = 'newsLanguage' in query ? query.newsLanguage : undefined
+  if (!canCreate && !canBulkUpload && !canExport && !isNews) return null
 
   function openBulkUpload() {
     setCollectionSlug(collectionSlug)
@@ -73,6 +76,21 @@ export default function CollectionListCreate({
 
   const toolbar = (
     <div className="collection-list-toolbar">
+      {isNews && (
+        <select
+          aria-label="News language"
+          className="collection-table-page-size"
+          value={language === 'mr' || language === 'gu' ? language : 'en'}
+          onChange={(event) => {
+            const nextQuery = { newsLanguage: event.target.value, page: 1 }
+            void refineListData(nextQuery)
+          }}
+        >
+          {newsLanguages.map(({ value, label }) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      )}
       {canExport && <BookmarkExportButton />}
       {canBulkUpload && (
         <button

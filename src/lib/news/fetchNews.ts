@@ -26,7 +26,7 @@ export async function fetchAllFeeds(
   })
   const catId = new Map(cats.docs.map((c) => [c.slug, String(c.id)]))
   const results: FeedResult[] = []
-  const sources: (Pick<Feed, 'source' | 'category' | 'categoryRules'> & {
+  const sources: (Pick<Feed, 'source' | 'language' | 'category' | 'categoryRules'> & {
     recategorize?: boolean
     fetchDrafts: () => Promise<NewsDraft[]>
   })[] = FEEDS.map((feed) => ({
@@ -90,6 +90,7 @@ export async function fetchAllFeeds(
             collection: 'news-items',
             data: {
               ...d,
+              language: feed.language ?? 'en',
               category: wanted ?? null,
             },
           })

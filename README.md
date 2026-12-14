@@ -23,11 +23,19 @@ Give these to the React Native developer. `categoryId` is the category slug (e.g
 | GET | /api/mobile/categories | |
 | GET | /api/mobile/knapps?categoryId=&page=&limit= | newest first, published only |
 | GET | /api/mobile/knapps/:id | 404 if not published |
-| GET | /api/mobile/news?categoryId=&page=&limit= | newest first |
+| GET | /api/mobile/news?language=en&categoryId=&page=&limit= | newest first |
 | GET | /api/mobile/quizzes?knappId= | omit knappId for all |
 | GET | /api/mobile/quizzes/daily | 5 questions, same all day |
 
 Payload's own endpoints (/api/knapps, /api/categories ...) still exist for the admin/CMS.
+
+## News languages
+
+Use `GET /api/mobile/news?language=mr` for TV9 Marathi or
+`GET /api/mobile/news?language=gu` for Indian Express Gujarati.
+English (`en`) is the default and includes older untagged stories.
+Each result includes `language`. Category and pagination filters still apply.
+The scheduled RSS import and `npm run fetch-news` fetch all three languages.
 
 ## Import current news
 

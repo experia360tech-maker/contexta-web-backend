@@ -353,6 +353,7 @@ export interface Quiz {
  */
 export interface NewsItem {
   id: string;
+  language: 'en' | 'mr' | 'gu';
   headline: string;
   snippet?: string | null;
   source: string;
@@ -751,6 +752,7 @@ export interface QuizzesSelect<T extends boolean = true> {
  * via the `definition` "news-items_select".
  */
 export interface NewsItemsSelect<T extends boolean = true> {
+  language?: T;
   headline?: T;
   snippet?: T;
   source?: T;
