@@ -1,6 +1,6 @@
 # Contexta mobile API
 
-[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 26 mobile requests · Examples use test data.
+[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 34 mobile method/path pairs · Examples use test data.
 
 ## Start here
 
@@ -11,7 +11,7 @@
 
 ### Postman setup
 
-Use a test server and disposable account. Running all folders creates and changes records, including removing the sample bookmark.
+Use a test server and disposable account. Running all folders creates and changes records, including removing the sample bookmark and unfollowing the sample story.
 
 - Import the JSON as a collection. Set local collection variables baseUrl (origin without trailing slash), email and password. Keep credentials and tokens private. No separate environment is needed.
 - Run Browse first. Successful list requests capture the first knappId, affairId, quizId and quizTotal. Empty lists leave corresponding variables blank. Choose populated feeds before running dependent requests.
@@ -229,6 +229,96 @@ Summary[] for all quizzes. Send up to 200 results with one best per quiz. Improv
 }
 ```
 
+## Smart Revision
+
+Open a Knapp or current affair via the existing reads, reads/sync or reading-progress calls to enroll it. Sync uses the server receipt date. Reopening preserves the schedule. Older reads enroll when opened or synced again.
+
+### `POST /revision/misses` · Bearer
+
+For each wrong quiz answer send the question's sourceQuizId (even in a daily quiz), its id as questionId and the selected zero-based option. Keep sending overall results separately. A summary score cannot identify individual misses.
+
+```json
+{"sourceQuizId":"REPLACE_WITH_SOURCE_QUIZ_ID","questionId":"REPLACE_WITH_QUESTION_ID","selectedIndex":1}
+```
+
+Returns `{"queued":true}` for an incorrect option and schedules immediate practice. A correct or invalid option returns 400. Unknown questions return 404. A new miss restarts that question.
+
+### `GET /revision` · Bearer
+
+Optional limit defaults to 10, maximum 50. Fetch again after submitting reviews. Pending repeats and missed questions come first, oldest due date first within each group. Skip the practice UI when items is empty.
+
+```ts
+type RevisionQueue = {
+  today: string, hasMore: boolean, attempts: number, successes: number,
+  retentionScore: number | null,
+  items: Array<{ reviewId: string, itemId: string, priority: boolean, dueDate: string } & (
+    { itemType: 'knapp' | 'current-affair', title: string } |
+    { itemType: 'question', question: Quiz['questions'][number] }
+  )>
+}
+```
+
+Open the matching article detail endpoint with itemId. For questions show the supplied options. Score is rounded lifetime successful reviews / attempts × 100, null before the first review. It includes self-assessed articles. Dates use YYYY-MM-DD in India.
+
+### `POST /revision/review` · Bearer
+
+Send one of the following bodies using the current reviewId.
+
+```json
+{"reviewId":"ARTICLE_REVIEW_ID","remembered":true}
+```
+
+```json
+{"reviewId":"QUESTION_REVIEW_ID","selectedIndex":0}
+```
+
+Example response `{"remembered":true,"nextDueDate":"2027-01-04","completed":false}`. Questions are graded on the server. Refresh the queue on 409 (already used or stale) or 404 (unavailable). Intervals are 1, 3, 7, 15, 30 days from each preceding step. A failed review resets to tomorrow with priority. A successful final review returns completed true and null nextDueDate.
+
+**Postman check** — sign in with a test user, run Browse → Quizzes with a populated quiz, then the Smart Revision folder in order. Refresh Daily queue to verify the score and removal of the reviewed item. Repeating the same review without refreshing should give 409.
+
+## Story Timeline
+
+### `GET /stories` · Public, Bearer required for following=true
+
+Published stories sorted by most recently edited. Use page and limit. Optional language is en, mr or gu. Omit for all languages. Pass itemType (news, knapp or current-affair) and itemId together to show related timelines on an article screen. Invalid filters return 400.
+
+- Browse with `/api/mobile/stories?language=en&page=1&limit=20`.
+- For the in-app updates feed use `/api/mobile/stories?following=true`. Add since with a URL-encoded ISO timestamp to request stories edited strictly after that time. After fetching all pages, save the newest updatedAt for the next refresh. Merge by story ID. Refresh the complete list after following or unfollowing and periodically to remove unpublished stories. This feed requires the app to fetch changes.
+- Response fields are docs (StorySummary[]), page, totalDocs, totalPages and hasNextPage.
+
+### `GET /stories/:id` · Public
+
+Returns StoryDetail or 404 with null for a missing or unpublished story. Render summary as the origin, events oldest first, whyItMatters as context and whatNext when present. Use url for news and itemId with the corresponding detail API for other links. An event can have no links.
+
+```ts
+type StorySummary = {
+  id: string, title: string, summary: string, language: 'en' | 'mr' | 'gu',
+  updatedAt: string, eventCount: number,
+  latestEvent: { headline: string, occurredAt: string } | null
+}
+type StoryDetail = StorySummary & {
+  whyItMatters: string, whatNext: string,
+  events: Array<{
+    id: string, occurredAt: string, headline: string, description: string,
+    links: Array<{ itemType: 'news' | 'knapp' | 'current-affair', itemId: string, title: string, url?: string }>
+  }>
+}
+```
+
+### `GET /stories/:id/follow` · Bearer
+
+Returns the current user's state as `{"storyId":"STORY_ID","following":false}`. Missing or unpublished stories return 404 for GET and PUT.
+
+### `PUT /stories/:id/follow` · Bearer
+
+No body. Returns storyId and following true. Repeated requests keep one follow.
+
+### `DELETE /stories/:id/follow` · Bearer
+
+No body. Returns storyId and following false, including when already removed.
+
+**Postman check** — run Browse timelines to capture storyId, then Timeline details. Sign in with a disposable account. Run Follow story and Follow status. Save the story's updatedAt, add a new event in the CMS, then enable since with the saved timestamp in Followed updates. Verify the changed story appears. Run Unfollow story and check the full followed feed again.
+
 ## Delete account — manual only
 
 ### `DELETE /auth/me` · Bearer
@@ -266,7 +356,7 @@ type AffairsPage = {
 }
 type Quiz = {
   id: string, knappId?: string, title: string,
-  questions: { id: string, text: string, options: string[], correctIndex: number, explanation: string }[]
+  questions: { id: string, sourceQuizId: string, text: string, options: string[], correctIndex: number, explanation: string }[]
 }
 type Summary = {
   quizId: string, bestScore: number, total: number, attempts: number, lastAttemptAt: string

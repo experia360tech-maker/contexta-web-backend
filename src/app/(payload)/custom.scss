@@ -88,6 +88,7 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
 #nav-users::before { content: '♙'; }
 #nav-media::before { content: '▣'; }
 #nav-categories::before { content: '◇'; }
+#nav-stories::before { content: '◷'; }
 #nav-knapps::before { content: 'ϟ'; }
 #nav-quizzes::before { content: '▧'; }
 #nav-news-items::before { content: '▤'; }
@@ -352,6 +353,7 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
 #card-users .card__title::before { content: '♙'; }
 #card-media .card__title::before { content: '▣'; }
 #card-categories .card__title::before { content: '◇'; }
+#card-stories .card__title::before { content: '◷'; }
 #card-knapps .card__title::before { content: 'ϟ'; }
 #card-quizzes .card__title::before { content: '▧'; }
 #card-news-items .card__title::before { content: '▤'; }

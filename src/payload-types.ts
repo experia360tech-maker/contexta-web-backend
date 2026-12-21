@@ -75,6 +75,8 @@ export interface Config {
     'current-affairs': CurrentAffair;
     quizzes: Quiz;
     'news-items': NewsItem;
+    stories: Story;
+    'story-follows': StoryFollow;
     'app-users': AppUser;
     bookmarks: Bookmark;
     'quiz-attempts': QuizAttempt;
@@ -94,6 +96,8 @@ export interface Config {
     'current-affairs': CurrentAffairsSelect<false> | CurrentAffairsSelect<true>;
     quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
     'news-items': NewsItemsSelect<false> | NewsItemsSelect<true>;
+    stories: StoriesSelect<false> | StoriesSelect<true>;
+    'story-follows': StoryFollowsSelect<false> | StoryFollowsSelect<true>;
     'app-users': AppUsersSelect<false> | AppUsersSelect<true>;
     bookmarks: BookmarksSelect<false> | BookmarksSelect<true>;
     'quiz-attempts': QuizAttemptsSelect<false> | QuizAttemptsSelect<true>;
@@ -365,6 +369,46 @@ export interface NewsItem {
   createdAt: string;
 }
 /**
+ * Connect developments across articles. Readers see published timelines in chronological order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories".
+ */
+export interface Story {
+  id: string;
+  title: string;
+  summary: string;
+  whyItMatters: string;
+  whatNext?: string | null;
+  /**
+   * Event text is public when this story is published. Optional links appear only while their targets are available.
+   */
+  events: {
+    occurredAt: string;
+    headline: string;
+    description: string;
+    news?: (string | null) | NewsItem;
+    knapp?: (string | null) | Knapp;
+    currentAffair?: (string | null) | CurrentAffair;
+    id?: string | null;
+  }[];
+  language: 'en' | 'mr' | 'gu';
+  status: 'draft' | 'in_review' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "story-follows".
+ */
+export interface StoryFollow {
+  id: string;
+  user: string | AppUser;
+  story: string | Story;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-users".
  */
@@ -513,6 +557,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'news-items';
         value: string | NewsItem;
+      } | null)
+    | ({
+        relationTo: 'stories';
+        value: string | Story;
+      } | null)
+    | ({
+        relationTo: 'story-follows';
+        value: string | StoryFollow;
       } | null)
     | ({
         relationTo: 'app-users';
@@ -760,6 +812,41 @@ export interface NewsItemsSelect<T extends boolean = true> {
   imageUrl?: T;
   category?: T;
   publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories_select".
+ */
+export interface StoriesSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  whyItMatters?: T;
+  whatNext?: T;
+  events?:
+    | T
+    | {
+        occurredAt?: T;
+        headline?: T;
+        description?: T;
+        news?: T;
+        knapp?: T;
+        currentAffair?: T;
+        id?: T;
+      };
+  language?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "story-follows_select".
+ */
+export interface StoryFollowsSelect<T extends boolean = true> {
+  user?: T;
+  story?: T;
   updatedAt?: T;
   createdAt?: T;
 }

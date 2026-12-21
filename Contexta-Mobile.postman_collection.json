@@ -69,6 +69,36 @@
       "key": "confirmDelete",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "sourceQuizId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "questionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "missedIndex",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "reviewId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewIndex",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "storyId",
+      "value": "",
+      "type": "string"
     }
   ],
   "auth": {
@@ -446,6 +476,10 @@
                   "  const first = (body.docs || body)[0];",
                   "  pm.collectionVariables.set(\"quizId\", first ? first.id : \"\");",
                   "  pm.collectionVariables.set(\"quizTotal\", first ? first.questions.length : \"\");",
+                  "  const q = body.flatMap(quiz => quiz.questions).find(q => q.options.length > 1);",
+                  "  pm.collectionVariables.set(\"sourceQuizId\", q?.sourceQuizId || \"\");",
+                  "  pm.collectionVariables.set(\"questionId\", q?.id || \"\");",
+                  "  pm.collectionVariables.set(\"missedIndex\", q?.correctIndex === 0 ? 1 : 0);",
                   "}"
                 ]
               }
@@ -1160,6 +1194,374 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smart Revision",
+      "item": [
+        {
+          "name": "Report a missed question",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/revision/misses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "revision",
+                "misses"
+              ]
+            },
+            "description": "Run Browse → Quizzes first. This simulates one wrong answer for a test account.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sourceQuizId\":\"{{sourceQuizId}}\",\"questionId\":\"{{questionId}}\",\"selectedIndex\":{{missedIndex}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daily queue",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/revision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "revision"
+              ]
+            },
+            "description": "Optional limit 1–50. Saves the first review ID.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "const card = pm.response.json().items?.[0];",
+                  "pm.collectionVariables.set(\"reviewId\", card?.reviewId || \"\");",
+                  "pm.collectionVariables.set(\"reviewIndex\", card?.question?.correctIndex ?? 0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review first due item",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/revision/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "revision",
+                "review"
+              ]
+            },
+            "description": "Run Daily queue first. Simulates success. Articles use remembered and questions use selectedIndex.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reviewId\":\"{{reviewId}}\",\"remembered\":true,\"selectedIndex\":{{reviewIndex}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Story Timeline",
+      "item": [
+        {
+          "name": "Browse timelines",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/stories?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "stories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "language",
+                  "value": "en",
+                  "disabled": true
+                },
+                {
+                  "key": "itemType",
+                  "value": "knapp",
+                  "disabled": true
+                },
+                {
+                  "key": "itemId",
+                  "value": "{{knappId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Publish a story first. Saves the first storyId. Enable itemType and itemId together to find a linked story.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"storyId\", pm.response.json().docs?.[0]?.id || \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Timeline details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/stories/{{storyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "stories",
+                "{{storyId}}"
+              ]
+            },
+            "description": "Oldest event first. Links only include available articles.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Follow story",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/stories/{{storyId}}/follow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "stories",
+                "{{storyId}}",
+                "follow"
+              ]
+            },
+            "description": "Follow with a test account.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Following\", () => pm.expect(pm.response.json().following).to.equal(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Follow status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/stories/{{storyId}}/follow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "stories",
+                "{{storyId}}",
+                "follow"
+              ]
+            },
+            "description": "Check whether the current user follows this story.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Followed updates",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/stories?following=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "stories"
+              ],
+              "query": [
+                {
+                  "key": "following",
+                  "value": "true",
+                  "disabled": false
+                },
+                {
+                  "key": "since",
+                  "value": "2026-01-01T00:00:00.000Z",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Enable since with the previous updatedAt to check for changes.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unfollow story",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/stories/{{storyId}}/follow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "stories",
+                "{{storyId}}",
+                "follow"
+              ]
+            },
+            "description": "Removes the follow for this test account.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Unfollowed\", () => pm.expect(pm.response.json().following).to.equal(false));"
                 ]
               }
             }

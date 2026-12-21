@@ -69,6 +69,7 @@ export const toQuiz = (q: Quiz) => ({
   title: q.title,
   questions: q.questions.map((qq, i) => ({
     id: qq.id ?? `${q.id}-${i + 1}`,
+    sourceQuizId: String(q.id),
     text: qq.text,
     options: (qq.options ?? []).map((o) => o.option),
     correctIndex: qq.correctIndex,

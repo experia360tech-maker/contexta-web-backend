@@ -16,6 +16,7 @@ import { Bookmarks } from './collections/Bookmarks'
 import { QuizAttempts } from './collections/QuizAttempts'
 import { CurrentAffairs } from './collections/CurrentAffairs'
 import { applyAdminFormLayout } from './collections/adminFormLayout'
+import { Stories, StoryFollows } from './collections/Stories'
 import { Reads } from './collections/Reads'
 import { ReadingProgress } from './collections/ReadingProgress'
 
@@ -30,6 +31,8 @@ const collections: CollectionConfig[] = [
   CurrentAffairs,
   Quizzes,
   NewsItems,
+  Stories,
+  StoryFollows,
   AppUsers,
   Bookmarks,
   QuizAttempts,

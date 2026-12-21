@@ -16,6 +16,11 @@ const layouts: Record<string, { primary: string; secondary: string; sidebar: str
     secondary: 'URL & Icon',
     sidebar: ['slug', 'icon'],
   },
+  stories: {
+    primary: 'Story & Events',
+    secondary: 'Publishing',
+    sidebar: ['language', 'status'],
+  },
   knapps: {
     primary: 'Content & References',
     secondary: 'Publishing & Ownership',

@@ -4,9 +4,9 @@ Source snapshot at 884646a, reviewed 2026-12-21. Start here, then open the relev
 
 ## What exists
 
-One TypeScript Next.js 16 App Router project with React 19, Payload 3.95, MongoDB via Mongoose, Lexical and Sharp. It contains the editorial CMS, mobile backend and import jobs. The public page under `src/app/(frontend)` is a placeholder. The mobile client lives outside this tree.
+One TypeScript Next.js 16 App Router project with React 19, Payload 3.95, MongoDB via Mongoose, Lexical and Sharp. It contains the editorial CMS, mobile backend and import jobs. The root page in `src/app/(frontend)/page.tsx` redirects to /admin, where Payload handles login. The mobile client lives outside this tree.
 
-- Implemented in source — 12 collections, custom admin views, 27 Next route files with 33 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
+- Implemented in source — 14 collections, custom admin views, 33 Next route files with 41 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
 - Verification — static review and TypeScript check only. No live database, browser, feed or end-to-end checks in this review. No test script in package.json. A completion percentage needs an agreed feature checklist and acceptance tests.
 - No dedicated implementation found for AI assistance, push notifications, subscriptions or payments. Search uses database queries and ranking. Dashboard caching is process-local.
 
@@ -68,6 +68,17 @@ Send Authorization with Bearer and the app token. `lib/auth.ts` accepts only app
 | POST /quiz-results | Submit quizId, score, total. Integers with 0 ≤ score ≤ total and total ≥ 1. Ordinary quiz totals must match question count. daily- IDs bypass that lookup. Stores an attempt and returns summary with 201. |
 | GET /quiz-results | Per quizId returns bestScore, total, attempts and lastAttemptAt. |
 | POST /quiz-results/sync | First 200 results with quizId, bestScore, total. Saves improvements over the starting server best and returns summaries. |
+
+### Smart Revision
+
+- GET /revision returns due items and lifetime review success percentage. POST /revision/misses accepts sourceQuizId, questionId and selectedIndex. POST /revision/review consumes one reviewId with remembered or selectedIndex. All require app auth. See MOBILE_API.md for examples.
+- lib/items.ts enrolls opened or synced articles. lib/revision.ts uses the native smart-revisions MongoDB collection with automatic indexes, scoped by userId. India calendar intervals are 1, 3, 7, 15 and 30 days. Mobile account deletion clears these records. Run `node --import tsx --test tests/revision.test.ts` from the root.
+
+### Story Timeline
+
+- `collections/Stories.ts` registers stories and hidden story-follows. Editors use /admin/collections/stories to enter background, why it matters, outlook and dated events with optional links. Publication applies to the entire timeline, including all event text. Staff collection access is separate from the public mobile API.
+- GET /stories and GET /stories/:id show published timelines. `lib/stories.ts` sorts events oldest first and suppresses unavailable or unpublished links. Search by itemType and itemId, language or since. following=true requires an app user.
+- GET, PUT and DELETE /stories/:id/follow use the authenticated user. A unique index prevents duplicate follows. Story deletion and mobile account deletion remove follows. Updates arrive via feed refresh. Test with `node --import tsx --test tests/stories.test.mjs`.
 
 ## Operations and imports
 
