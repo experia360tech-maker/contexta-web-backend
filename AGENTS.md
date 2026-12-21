@@ -1,0 +1,105 @@
+# Contexta backend and admin guide
+
+Source snapshot at 884646a, reviewed 2026-12-21. Start here, then open the relevant handler, helper and collection. Update this guide when behavior changes. Code takes precedence over older rollout notes. README's Phase 2 list predates mobile auth and search.
+
+## What exists
+
+One TypeScript Next.js 16 App Router project with React 19, Payload 3.95, MongoDB via Mongoose, Lexical and Sharp. It contains the editorial CMS, mobile backend and import jobs. The public page under `src/app/(frontend)` is a placeholder. The mobile client lives outside this tree.
+
+- Implemented in source — 12 collections, custom admin views, 27 Next route files with 33 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
+- Verification — static review and TypeScript check only. No live database, browser, feed or end-to-end checks in this review. No test script in package.json. A completion percentage needs an agreed feature checklist and acceptance tests.
+- No dedicated implementation found for AI assistance, push notifications, subscriptions or payments. Search uses database queries and ranking. Dashboard caching is process-local.
+
+## Where to work
+
+Paths below are relative to `src/` unless stated otherwise.
+
+- `payload.config.ts` registers collections and applies access defaults, admin views, columns and row actions. Schemas, indexes, access overrides and field settings live in `collections/*.ts`. Edit these sources before regenerating `payload-types.ts` and `app/(payload)/admin/importMap.js`. Keep generated route wrappers separate from custom logic.
+- `app/api/<path>/route.ts` implements each custom Next API. Replace :id and :type with [id] and [type] in file paths. `lib/client.ts` initializes Payload and provides no-store JSON and numeric query parsing. `lib/mappers.ts` defines mobile response fields and relationship conversions. Preserve response shapes when changing schemas.
+- `app/(payload)` mounts /admin, /api/[...slug], /api/graphql and /api/graphql-playground. Payload exposes collection routes such as /api/knapps and /api/knapps/:id. These have their own permissions and response shapes. Mobile routes use Payload's local API and must explicitly enforce ownership and publication.
+
+## Admin panel and data model
+
+- Staff log in through /admin or POST /api/users/login. `lib/staff.ts` accepts Payload auth headers or session cookies for the users collection. `lib/access.ts` defines isStaff and isAdmin. Default collection CRUD requires staff unless overridden.
+- **users** holds admin, editor, reviewer and writer accounts. Only admin can create/delete staff through collection access. All staff can read/update. **app-users** holds separate mobile accounts with 30-day tokens and device metadata. Staff can manage these and the four user activity collections. Mobile tokens do not grant staff privileges.
+- **categories** uses unique slugs. **media** stores uploads. **news-items** uses unique URLs, language, category and publication time. **quizzes** stores questions, options, correct answers, Knapp links and daily/exam settings. All four allow public reads.
+- **knapps** contains categorized explainers with summary, image, reading time, what/why, optional when/where/who/how, references and related stories. **current-affairs** contains exam and subject metadata, sources, analysis, keywords and prelims/mains relevance. Both have author, reviewer, publication date and draft/in_review/published status. Staff can see all states. Nonstaff reads require published status.
+- **bookmarks**, **reads** and **reading-progress** each enforce uniqueness on (user, itemType, itemId). **quiz-attempts** stores individual scores, summarized by `lib/quiz.ts`.
+- Admin components live in `components/admin/`. BeforeLogin, AdminNavBrand and AdminNavFooter customize the shell. DashboardStats loads cached server data into DashboardView. AllUsersList combines staff and mobile accounts with cursor pagination (25 per page). Other lists use CollectionListView. Check CollectionRowActions, CollectionTableSummary, CollectionListCreate and CollectionCreateControls for shared controls. Form grouping comes from `collections/adminFormLayout.ts`. Styling is in `app/(payload)/custom.scss`. BookmarkAdmin calls the CSV export below.
+
+## Public mobile API
+
+Prefix every path in the next two tables with `/api/mobile`. Paged feeds default to page 1 and limit 20, capped at 1000 and 100 respectively. categoryId is the category slug. Unknown category slugs return [].
+
+| Method and path | Behavior |
+| --- | --- |
+| GET /categories | Up to 100 sorted by name. Each id is the slug. |
+| GET /knapps | Published, newest first, optional categoryId, page, limit. Returns an array. |
+| GET /knapps/:id | Published detail or 404. |
+| GET /news | Array sorted by publishedAt descending. Optional categoryId, page, limit, language. en includes legacy missing language. mr and gu match exactly. Invalid language gives 400. |
+| GET /current-affairs | Published, newest first. Optional subject, examCategory, page, limit. Returns docs, totalDocs, page, totalPages, hasNextPage. Subject allowlist is in the handler. |
+| GET /current-affairs/:id | Published detail or 404. |
+| GET /search | Trimmed q needs 2 characters, truncated at 100. Optional type is knapp, news or current-affairs. Ranks up to 50 candidates per group. limit defaults to 10, max 20 per group. Returns knapps, news, currentAffairs. |
+| GET /quizzes | Optional knappId. Up to 100 quizzes. Mapper includes correctIndex. |
+| GET /quizzes/daily | Optional examCategory. Excludes isDaily=false. Orders questions by India date and question ID, takes up to five, 404 if empty. ID is daily-YYYY-MM-DD or daily-<examCategory>-YYYY-MM-DD. |
+| POST /auth/register | JSON email, password (8+ characters), optional name. Duplicate email gives 409. Normally returns 201 with token, expiresAt, user. If auto-login fails the account can still exist. |
+| POST /auth/login | Email and password. Returns token, expiresAt, user. Both auth forms accept optional snake_case or camelCase device fields via lib/device.ts. |
+
+For current affairs and daily quizzes, upsc or mpsc includes records marked both. Omitted examCategory or both allows all exams. Daily selection is stable while the eligible pool remains unchanged.
+
+## Signed-in mobile API
+
+Send Authorization with Bearer and the app token. `lib/auth.ts` accepts only app-users and returns 401 for missing or wrong identity on protected routes. Scope queries to the authenticated user. Item references use {itemType, itemId}. Bookmark types are **knapp or news**. Reading types are **knapp or current-affair** (singular). See `lib/bookmarks.ts` and `lib/items.ts`.
+
+| Method and path | Behavior |
+| --- | --- |
+| GET /auth/me | Returns {user} with id, name, email. |
+| DELETE /auth/me | Deletes bookmarks, quiz attempts, reads, progress, then the app account in separate operations. |
+| GET /bookmarks | Optional type. Resolves saved items, with null for unavailable content. Query requests 500. |
+| PUT /bookmarks/:type/:id | Validate target and save if absent. |
+| DELETE /bookmarks/:type/:id | Remove the caller's bookmark. |
+| POST /bookmarks/sync | Merge first 500 entries in items, skip duplicates and invalid targets, return {added, items}. Omission does not remove server entries. |
+| POST /reads | Mark a published item opened. Repeated opens are safe. |
+| POST /reads/sync | Merge first 500 entries in items, checking publication. Returns {added}. |
+| GET /unread | Optional type defaults to knapp. Exclude read IDs and return paged published items newest first. |
+| GET /unread/count | Same exclusion and type rules. Returns {type, count}. |
+| PUT /reading-progress | Save item reference with optional tab, scrollPercent (0–100), completed (boolean). Knapp tabs are what, why, when, where, who, how. Also marks read. |
+| GET /reading-progress | Check five recent unfinished records for a published item to resume. Returns progress with item or null. |
+| POST /quiz-results | Submit quizId, score, total. Integers with 0 ≤ score ≤ total and total ≥ 1. Ordinary quiz totals must match question count. daily- IDs bypass that lookup. Stores an attempt and returns summary with 201. |
+| GET /quiz-results | Per quizId returns bestScore, total, attempts and lastAttemptAt. |
+| POST /quiz-results/sync | First 200 results with quizId, bestScore, total. Saves improvements over the starting server best and returns summaries. |
+
+## Operations and imports
+
+| Method and full path | Behavior |
+| --- | --- |
+| GET /api/health | Public categories query. 200 connected or 503 unavailable. |
+| GET /api/admin/dashboard | Staff only. Shares getDashboardCached with admin home. |
+| GET /api/dashboard | Staff only. Calls the same builder with a separate cache. |
+| POST /api/bookmarks/export-csv | Staff only. Payload endpoint in collections/Bookmarks.ts and lib/exportBookmarks.ts. Applies search, sort and where to export user, type, item ID and creation date. |
+| GET or POST /api/cron/fetch-news | Starts a news import with recategorization enabled. |
+| GET or POST /api/cron/fetch-current-affairs | Imports current affairs for editorial review. |
+
+`lib/dashboard.ts` aggregates MongoDB counts, editorial statuses, categories, sources, user activity, quizzes and import statistics. Day boundaries use Asia/Kolkata. Both dashboard routes cache for 60 seconds and accept ?fresh=1.
+
+Both cron routes write data, including on GET. Send Authorization with Bearer and CRON_SECRET. Inspect per-source results even for HTTP success.
+
+- News starts via `instrumentation.ts` in Node unless NEWS_AUTO_FETCH=false. `lib/news/scheduler.ts` waits five seconds, then schedules another run 15 minutes after each finishes. `lib/news/imports.ts` records runs in MongoDB and deduplicates automatic starts by 15-minute window. Cron and manual runs use independent IDs. Disable automatic fetching when relying on external scheduling.
+- `lib/news/` contains feeds, parsing, language filters, fetchNews and optional World News integration (WORLD_NEWS_API_KEY, WORLD_NEWS_SOURCE_COUNTRY). RSS settings are 20 items per feed and 14 days. News is publicly readable on insertion.
+- `lib/current-affairs/` has separate feeds and fetchCurrentAffairs. Settings are 30 items per feed and seven days. Deduplicate by sourceUrl and create drafts. Staff must publish them. The news timer does not run this job.
+
+## Development and verification
+
+Use package.json engines (^22.23.5, ^24.22.3 or >=26.13.1). Install with npm install --legacy-peer-deps. Configure DATABASE_URL and PAYLOAD_SECRET locally from .env.example. Keep credentials out of documentation and logs. Use an isolated MongoDB and NEWS_AUTO_FETCH=false for local checks without scheduled writes.
+
+- npm run dev starts port 3000. npm run build and npm start build and serve production. npm run lint and npx tsc --noEmit --incremental false check source.
+- npm run generate:types follows schema changes. npm run generate:importmap follows admin component registration changes.
+- npm run seed writes sample content and a development admin. The --reset option wipes data. npm run fetch-news writes live imports. Check the target database before running either script.
+- Smoke test health, staff login and dashboard, create draft then publish and compare mobile visibility. Register two disposable app users and verify isolation, repeat sync, progress, unread counts and quiz summaries. Check all three news languages and daily filters. Test deletion only with disposable data.
+
+## Review before launch
+
+1. Check staff updates to role and status. Users.ts allows staff updates without an obvious role field restriction. The custom locked status has no visible login guard there. Verify server enforcement before relying on UI controls.
+2. Quiz scores are client supplied and correct answers are public. Decide whether scores need server grading before using them for rewards.
+3. Check large histories, duplicate sync entries and concurrent writes. Several queries specify limits with pagination disabled. Verify actual adapter behavior. Account deletion is sequential and markRead catches all create errors.
+4. Verify feeds, cron configuration, data persistence and browser workflows in a test environment. Existing README and APPLY_* notes are historical context, not evidence of a live deployment.
