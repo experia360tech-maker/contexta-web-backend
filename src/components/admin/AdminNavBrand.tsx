@@ -7,7 +7,9 @@ import SubmitConfirmationListener from './SubmitConfirmationListener'
 
 export default function AdminNavBrand() {
   const dashboard = useConfig().config.routes.admin
-  const active = usePathname().replace(/\/$/, '') === dashboard
+  const path = usePathname().replace(/\/$/, '')
+  const active = path === dashboard
+  const exam = path === dashboard + '/exam-mode'
 
   return (
     <>
@@ -28,6 +30,14 @@ export default function AdminNavBrand() {
         aria-current={active ? 'page' : undefined}
       >
         Dashboard
+      </Link>
+      <Link
+        id="nav-exam-mode"
+        href={dashboard + '/exam-mode'}
+        className={exam ? 'nav__link active' : 'nav__link'}
+        aria-current={exam ? 'page' : undefined}
+      >
+        Exam Mode
       </Link>
     </>
   )

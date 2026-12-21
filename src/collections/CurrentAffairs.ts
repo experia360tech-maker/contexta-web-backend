@@ -101,6 +101,28 @@ export const CurrentAffairs: CollectionConfig = {
       type: 'textarea',
     },
     {
+      name: 'previousQuestions',
+      type: 'array',
+      label: 'Previous-year exam questions',
+      admin: { description: 'Link a verified past paper to this topic. Include the official source URL.' },
+      fields: [
+        { name: 'exam', type: 'select', required: true, options: ['upsc', 'mpsc'] },
+        { name: 'stage', type: 'select', required: true, options: ['prelims', 'mains'] },
+        {
+          name: 'year', type: 'number', required: true, min: 1900,
+          validate: (value: number | null | undefined) =>
+            typeof value === 'number' && Number.isInteger(value) && value >= 1900 && value <= new Date().getFullYear()
+              ? true : 'Enter a valid past paper year.',
+        },
+        { name: 'question', type: 'textarea', required: true },
+        {
+          name: 'sourceUrl', type: 'text', required: true,
+          validate: (value: string | null | undefined) =>
+            value && URL.canParse(value) && new URL(value).protocol === 'https:' ? true : 'Enter an HTTPS source URL.',
+        },
+      ],
+    },
+    {
       name: 'keywords',
       type: 'array',
       fields: [{ name: 'keyword', type: 'text', required: true }],

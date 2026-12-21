@@ -1,6 +1,6 @@
 # Contexta mobile API
 
-[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 34 mobile method/path pairs · Examples use test data.
+[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 38 mobile method/path pairs · Examples use test data.
 
 ## Start here
 
@@ -11,7 +11,7 @@
 
 ### Postman setup
 
-Use a test server and disposable account. Running all folders creates and changes records, including removing the sample bookmark and unfollowing the sample story.
+Use a test server and disposable account. Running all folders creates and changes records, including removing the sample bookmark and unfollowing the sample story, and changing and clearing exam preferences.
 
 - Import the JSON as a collection. Set local collection variables baseUrl (origin without trailing slash), email and password. Keep credentials and tokens private. No separate environment is needed.
 - Run Browse first. Successful list requests capture the first knappId, affairId, quizId and quizTotal. Empty lists leave corresponding variables blank. Choose populated feeds before running dependent requests.
@@ -318,6 +318,52 @@ No body. Returns storyId and following true. Repeated requests keep one follow.
 No body. Returns storyId and following false, including when already removed.
 
 **Postman check** — run Browse timelines to capture storyId, then Timeline details. Sign in with a disposable account. Run Follow story and Follow status. Save the story's updatedAt, add a new event in the CMS, then enable since with the saved timestamp in Followed updates. Verify the changed story appears. Run Unfollow story and check the full followed feed again.
+
+## Personalized Exam Mode
+
+All four requests require an app token. Keep the regular home screen available when profile is null. These preferences only affect the exam feed.
+
+### `GET /exam-mode` · Bearer
+
+Returns {profile, options}. Use options.goals, options.stages and options.subjects to build the setup form. Profile is null before setup and after reset.
+
+### `PUT /exam-mode` · Bearer
+
+Replace the signed-in learner's preferences. Returns {profile}. Goal is required. Choose upsc, mpsc or general (general knowledge). Stage accepts prelims, mains or both (default). Subjects is an optional list of codes from options.subjects. Omitting it clears the selected subjects. Invalid choices return 400.
+
+```json
+{"goal":"upsc","stage":"prelims","subjects":["polity","economy"]}
+```
+
+### `GET /exam-mode/feed` · Bearer
+
+Call after setup and after saving quiz results. Optional limit defaults to 5 per list, maximum 20. Add subject for a single syllabus topic, e.g. `?subject=polity&limit=3`. Unknown subjects give 400. A missing profile gives 409 with options for setup.
+
+- UPSC and MPSC each include shared material. General includes all categories. Stage selects matching or shared quizzes and controls which relevance notes and previous questions appear on published articles. Articles without stage notes remain available. Only quizzes use general-studies and current-affairs as subject codes.
+- Selected and weak subjects appear first, then other eligible content fills remaining slots. Explicit subject filtering disables fallback. Empty lists are valid.
+- Performance uses the most recent 100 quiz attempts for this user. Only matching regular quizzes with a subject contribute. Daily scores cannot be attributed to individual subjects. Accuracy is rounded correct / total × 100. A weak subject has at least five scored questions and an unrounded score below 60%. Repeat attempts count. Scores are client-reported.
+- Submit quiz attempts through POST /quiz-results. Use the article id for reading progress. For the separate daily quiz use the existing examCategory parameter with upsc or mpsc, or omit it for general.
+
+```ts
+type ExamProfile = {
+  goal: 'upsc' | 'mpsc' | 'general', stage: 'prelims' | 'mains' | 'both', subjects: string[]
+}
+type ExamFeed = {
+  profile: ExamProfile, weakSubjects: string[], focusSubjects: string[],
+  performance: Array<{ subject: string, correct: number, total: number, attempts: number, accuracy: number, weak: boolean }>,
+  currentAffairs: Array<Omit<Affair, 'prelimsRelevance' | 'mainsRelevance'> & {
+    prelimsRelevance?: string, mainsRelevance?: string,
+    previousQuestions: Array<{ exam: 'upsc' | 'mpsc', stage: 'prelims' | 'mains', year: number, question: string, sourceUrl: string }>
+  }>,
+  quizzes: Array<Quiz & { subject: string | null, examCategory: string | null, examStage: string, difficulty: string | null }>
+}
+```
+
+### `DELETE /exam-mode` · Bearer
+
+No body. Clears only exam preferences and returns `{"profile":null}`. Quiz attempts, reading history and revision schedules remain intact.
+
+**Postman check** — sign in with a test account. Run Preferences and options, Save preferences, then Personalized feed. Try another goal or subject. Run Reset preferences last, then confirm the profile is null.
 
 ## Delete account — manual only
 

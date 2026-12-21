@@ -1570,6 +1570,166 @@
       ]
     },
     {
+      "name": "Personalized Exam Mode",
+      "item": [
+        {
+          "name": "Preferences and options",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/exam-mode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "exam-mode"
+              ]
+            },
+            "description": "Load the profile and allowed goal, stage and subject values.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Exam response\", () => { pm.expect(data.options.goals).to.include(\"upsc\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save preferences",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/exam-mode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "exam-mode"
+              ]
+            },
+            "description": "Replaces preferences for the signed-in test user.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goal\": \"upsc\",\n  \"stage\": \"prelims\",\n  \"subjects\": [\n    \"polity\",\n    \"economy\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Exam response\", () => { pm.expect(data.profile.goal).to.equal(JSON.parse(pm.request.body.raw).goal); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Personalized feed",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/exam-mode/feed?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "exam-mode",
+                "feed"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "subject",
+                  "value": "polity",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Save a profile first. Enable subject to filter both lists.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Exam response\", () => { pm.expect(data.currentAffairs).to.be.an(\"array\"); pm.expect(data.quizzes).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset preferences",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/exam-mode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "exam-mode"
+              ]
+            },
+            "description": "Clears the current exam profile only.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Exam response\", () => { pm.expect(data.profile).to.equal(null); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Use a disposable account. Saving replaces its exam preferences and Reset clears them. Quiz history is preserved."
+    },
+    {
       "name": "Delete account — manual only",
       "item": [
         {

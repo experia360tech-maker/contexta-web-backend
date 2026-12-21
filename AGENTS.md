@@ -6,7 +6,7 @@ Source snapshot at 884646a, reviewed 2026-12-21. Start here, then open the relev
 
 One TypeScript Next.js 16 App Router project with React 19, Payload 3.95, MongoDB via Mongoose, Lexical and Sharp. It contains the editorial CMS, mobile backend and import jobs. The root page in `src/app/(frontend)/page.tsx` redirects to /admin, where Payload handles login. The mobile client lives outside this tree.
 
-- Implemented in source — 14 collections, custom admin views, 33 Next route files with 41 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
+- Implemented in source — 14 collections, custom admin views, 35 Next route files with 45 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
 - Verification — static review and TypeScript check only. No live database, browser, feed or end-to-end checks in this review. No test script in package.json. A completion percentage needs an agreed feature checklist and acceptance tests.
 - No dedicated implementation found for AI assistance, push notifications, subscriptions or payments. Search uses database queries and ranking. Dashboard caching is process-local.
 
@@ -79,6 +79,14 @@ Send Authorization with Bearer and the app token. `lib/auth.ts` accepts only app
 - `collections/Stories.ts` registers stories and hidden story-follows. Editors use /admin/collections/stories to enter background, why it matters, outlook and dated events with optional links. Publication applies to the entire timeline, including all event text. Staff collection access is separate from the public mobile API.
 - GET /stories and GET /stories/:id show published timelines. `lib/stories.ts` sorts events oldest first and suppresses unavailable or unpublished links. Search by itemType and itemId, language or since. following=true requires an app user.
 - GET, PUT and DELETE /stories/:id/follow use the authenticated user. A unique index prevents duplicate follows. Story deletion and mobile account deletion remove follows. Updates arrive via feed refresh. Test with `node --import tsx --test tests/stories.test.mjs`.
+
+### Personalized Exam Mode
+
+- Staff dashboard at /admin/exam-mode uses ExamModeDashboard.tsx and lib/examDashboard.ts. Counts cover enrolled app users. Search by name or email and select a learner for subject performance and recommendations. Plan previews use the same feed with no learner history or writes.
+
+- GET, PUT and DELETE /exam-mode read, replace and clear app-users.examMode for the signed-in user. GET /exam-mode/feed combines eligible published current affairs, quizzes and subject performance. No new collection. Preferences do not alter the public feeds.
+- lib/examOptions.ts defines goal, stage and subject choices. lib/examMode.ts prioritizes chosen subjects and weak subjects (under 60% across at least five scored questions from the last 100 attempts). Daily quizzes lack subject scores. Staff can tag quizzes by examStage and attach sourced previousQuestions to Current Affairs.
+- Run `node --import tsx --test tests/exam-mode.test.mjs` from the root. See MOBILE_API.md for setup and filtering.
 
 ## Operations and imports
 

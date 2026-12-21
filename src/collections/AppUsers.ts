@@ -1,3 +1,4 @@
+import { examGoals, examStages, examSubjects } from '../lib/examOptions'
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/lib/access'
 
@@ -17,6 +18,15 @@ export const AppUsers: CollectionConfig = {
   access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
   fields: [
     { name: 'name', type: 'text' },
+    {
+      name: 'examMode',
+      type: 'group',
+      fields: [
+        { name: 'goal', type: 'select', options: [...examGoals] },
+        { name: 'stage', type: 'select', options: [...examStages] },
+        { name: 'subjects', type: 'select', hasMany: true, options: [...examSubjects] },
+      ],
+    },
     { name: 'lastLoginAt', type: 'date', admin: { readOnly: true, position: 'sidebar' } },
     {
       name: 'lastDevice',

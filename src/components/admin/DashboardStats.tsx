@@ -19,7 +19,9 @@ async function Stats({ payload, user }: Pick<ServerProps, 'payload' | 'user'>) {
 
 export default function DashboardStats(props: ServerProps) {
   return (
-    <Suspense fallback={<p style={{ color: '#78818D', marginBottom: 24 }}>Loading statistics…</p>}>
+    <Suspense
+      fallback={<div className="cx-dashboard-loader" role="status" aria-label="Loading statistics" />}
+    >
       <Stats payload={props.payload} user={props.user} />
     </Suspense>
   )

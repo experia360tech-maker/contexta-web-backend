@@ -13,6 +13,7 @@ import { default as default_94cd2d7b11456517091d4fcec929994d } from '@/component
 import { default as default_7b57228c6f06a06348e4c53967f631ca } from '@/components/admin/DashboardStats'
 import { default as default_89344134860f9bc63867ffefbf33f214 } from '@/components/admin/BeforeLogin'
 import { default as default_497140bf6739664ec8c37e11e669d7a0 } from '@/components/admin/AdminNavBrand'
+import { default as default_5eefacecbae8110dc8332aa4c309140c } from '@/components/admin/ExamModeDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -32,5 +33,6 @@ export const importMap = {
   "@/components/admin/DashboardStats#default": default_7b57228c6f06a06348e4c53967f631ca,
   "@/components/admin/BeforeLogin#default": default_89344134860f9bc63867ffefbf33f214,
   "@/components/admin/AdminNavBrand#default": default_497140bf6739664ec8c37e11e669d7a0,
+  "@/components/admin/ExamModeDashboard#default": default_5eefacecbae8110dc8332aa4c309140c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

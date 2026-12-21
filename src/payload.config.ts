@@ -45,6 +45,13 @@ export default buildConfig({
     user: Users.slug,
     theme: 'light',
     components: {
+      views: {
+        examMode: {
+          path: '/exam-mode',
+          exact: true,
+          Component: '@/components/admin/ExamModeDashboard',
+        },
+      },
       beforeLogin: ['@/components/admin/BeforeLogin'],
       beforeDashboard: ['@/components/admin/DashboardStats'],
       beforeNav: ['@/components/admin/AdminNavBrand'],

@@ -294,6 +294,19 @@ export interface CurrentAffair {
   wayForward?: string | null;
   prelimsRelevance?: string | null;
   mainsRelevance?: string | null;
+  /**
+   * Link a verified past paper to this topic. Include the official source URL.
+   */
+  previousQuestions?:
+    | {
+        exam: 'upsc' | 'mpsc';
+        stage: 'prelims' | 'mains';
+        year: number;
+        question: string;
+        sourceUrl: string;
+        id?: string | null;
+      }[]
+    | null;
   keywords?:
     | {
         keyword: string;
@@ -331,10 +344,15 @@ export interface Quiz {
         | 'economy'
         | 'science-tech'
         | 'environment'
+        | 'international-relations'
+        | 'social-issues'
+        | 'governance'
+        | 'other'
         | 'current-affairs'
         | 'general-studies'
       )
     | null;
+  examStage?: ('prelims' | 'mains' | 'both') | null;
   difficulty?: ('easy' | 'medium' | 'hard') | null;
   source?: string | null;
   isDaily?: boolean | null;
@@ -415,6 +433,26 @@ export interface StoryFollow {
 export interface AppUser {
   id: string;
   name?: string | null;
+  examMode?: {
+    goal?: ('upsc' | 'mpsc' | 'general') | null;
+    stage?: ('prelims' | 'mains' | 'both') | null;
+    subjects?:
+      | (
+          | 'history'
+          | 'geography'
+          | 'polity'
+          | 'economy'
+          | 'science-tech'
+          | 'environment'
+          | 'international-relations'
+          | 'social-issues'
+          | 'governance'
+          | 'other'
+          | 'current-affairs'
+          | 'general-studies'
+        )[]
+      | null;
+  };
   lastLoginAt?: string | null;
   /**
    * Sent by the mobile app at login / register
@@ -750,6 +788,16 @@ export interface CurrentAffairsSelect<T extends boolean = true> {
   wayForward?: T;
   prelimsRelevance?: T;
   mainsRelevance?: T;
+  previousQuestions?:
+    | T
+    | {
+        exam?: T;
+        stage?: T;
+        year?: T;
+        question?: T;
+        sourceUrl?: T;
+        id?: T;
+      };
   keywords?:
     | T
     | {
@@ -779,6 +827,7 @@ export interface QuizzesSelect<T extends boolean = true> {
   knapp?: T;
   examCategory?: T;
   subject?: T;
+  examStage?: T;
   difficulty?: T;
   source?: T;
   isDaily?: T;
@@ -856,6 +905,13 @@ export interface StoryFollowsSelect<T extends boolean = true> {
  */
 export interface AppUsersSelect<T extends boolean = true> {
   name?: T;
+  examMode?:
+    | T
+    | {
+        goal?: T;
+        stage?: T;
+        subjects?: T;
+      };
   lastLoginAt?: T;
   lastDevice?:
     | T
