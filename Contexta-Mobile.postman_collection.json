@@ -1836,6 +1836,76 @@
       "description": "Use a disposable account. Saving replaces its exam preferences and Reset clears them. Quiz history is preserved."
     },
     {
+      "name": "Daily Learning Challenge",
+      "item": [
+        {
+          "name": "My daily challenge",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/daily-challenge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "daily-challenge"
+              ]
+            },
+            "header": [],
+            "description": "Sign in with a mobile account. Refresh after recording reads and submitting a quiz attempt."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Daily progress\", () => { pm.expect(data.missions).to.have.lengthOf(2); pm.expect(data.xp).to.be.within(0, data.maxXP); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weekly leaderboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/daily-challenge/leaderboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "daily-challenge",
+                "leaderboard"
+              ]
+            },
+            "header": [],
+            "description": "Sign in with a mobile account. Refresh after recording reads and submitting a quiz attempt."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Anonymous weekly leaderboard\", () => { pm.expect(data.entries).to.be.an(\"array\"); data.entries.forEach(row => { pm.expect(row).to.not.have.property(\"email\"); pm.expect(row).to.not.have.property(\"userId\"); }); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Delete account — manual only",
       "item": [
         {

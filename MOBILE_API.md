@@ -1,6 +1,6 @@
 # Contexta mobile API
 
-[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 40 mobile method/path pairs · Examples use test data.
+[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 42 mobile method/path pairs · Examples use test data.
 
 ## Start here
 
@@ -397,6 +397,42 @@ type ExamFeed = {
 No body. Clears only exam preferences and returns `{"profile":null}`. Quiz attempts, reading history and revision schedules remain intact.
 
 **Postman check** — sign in with a test account. Run Preferences and options, Save preferences, then Personalized feed. Try another goal or subject. Run Reset preferences last, then confirm the profile is null.
+
+## Daily Learning Challenge
+
+### `GET /daily-challenge` · Bearer
+
+Refresh after recording reads, reading progress or quiz results. No enrollment, XP submission or separate claim request is needed. All history counts, including existing records. Show missions using the returned title, target and progress. The daily reset is midnight Asia/Kolkata.
+
+- Open two previously unread Knapps or current affairs articles for 20 XP. Any combination counts. Reading progress also marks an item opened. A repeat open on any day does not produce a second read record.
+- Submit one quiz attempt for 20 XP, including daily quizzes. Extra attempts and higher scores do not increase XP. Completing both missions adds 10 XP once, for 50 XP maximum daily. Offline records count on the day they are first saved by the server.
+- Today can be unfinished without losing yesterday’s streak. A missed full day breaks it. Badges unlock after the first finish, three and seven consecutive finishes and 30 total finishes.
+- Subject mastery uses the latest 100 attempts, across all goals, considering regular quizzes with subject tags. Under five scored questions means starting. Otherwise accuracy below 60% means developing, 60% to under 80% proficient, and at least 80% advanced. Daily scores do not contribute to mastery.
+
+```ts
+type DailyChallenge = {
+  date: string, resetsAt: string, completed: boolean, xp: number, maxXP: number,
+  bonusXP: number, totalXP: number, completedDays: number, streak: number, bestStreak: number,
+  missions: Array<{ id: 'read' | 'quiz', title: string, target: number, progress: number, xp: number, completed: boolean }>,
+  badges: Array<{ id: string, title: string, earned: boolean }>,
+  mastery: Array<{ subject: string, total: number, correct: number, accuracy: number, level: 'starting' | 'developing' | 'proficient' | 'advanced' }>
+}
+```
+
+bonusXP describes the available bonus. The returned xp already includes it on completion. totalXP is lifetime XP.
+
+### `GET /daily-challenge/leaderboard` · Bearer
+
+Monday to Sunday in India. Shows up to 20 anonymous entries with positive weekly XP. Equal totals share a rank. Labels describe positions, not persistent identities. Use isMe to highlight the signed-in learner. myRank is null until the learner earns points this week and is returned even outside the top 20.
+
+```ts
+type WeeklyLeaderboard = {
+  weekStart: string, weekEnd: string, participants: number, myXP: number, myRank: number | null,
+  entries: Array<{ label: string, rank: number, xp: number, completedDays: number, isMe: boolean }>
+}
+```
+
+**Postman check** — sign in with a fresh test account. Run My daily challenge, mark two different unread articles opened via POST /reads, then POST /quiz-results with a valid quiz. Refresh both challenge requests. Expect 50 XP and a one-day streak. Repeat the same read and check that XP stays at 50.
 
 ## Delete account — manual only
 

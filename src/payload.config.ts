@@ -49,6 +49,11 @@ export default buildConfig({
     theme: 'light',
     components: {
       views: {
+        dailyChallenge: {
+          path: '/daily-challenge',
+          exact: true,
+          Component: '@/components/admin/ChallengeDashboard',
+        },
         examMode: {
           path: '/exam-mode',
           exact: true,

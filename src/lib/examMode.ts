@@ -112,7 +112,7 @@ async function recommend<T extends { id: string; subject?: string | null }>(
   return [...preferred, ...rest]
 }
 
-async function learnerPerformance(payload: Payload, userId: string, profile: Profile) {
+export async function learnerPerformance(payload: Payload, userId: string, profile: Profile) {
   const quizFilter = contentFilter(profile, true)
   const results = await payload.find({
     collection: 'quiz-attempts',

@@ -6,7 +6,7 @@ Source snapshot at 884646a, reviewed 2026-12-21. Start here, then open the relev
 
 One TypeScript Next.js 16 App Router project with React 19, Payload 3.95, MongoDB via Mongoose, Lexical and Sharp. It contains the editorial CMS, mobile backend and import jobs. The root page in `src/app/(frontend)/page.tsx` redirects to /admin, where Payload handles login. The mobile client lives outside this tree.
 
-- Implemented in source — 15 collections, custom admin views, 37 Next route files with 47 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
+- Implemented in source — 15 collections, custom admin views, 39 Next route files with 49 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
 - Verification — static review and TypeScript check only. No live database, browser, feed or end-to-end checks in this review. No test script in package.json. A completion percentage needs an agreed feature checklist and acceptance tests.
 - No dedicated implementation found for AI assistance, push notifications, subscriptions or payments. Search uses database queries and ranking. Dashboard caching is process-local.
 
@@ -20,7 +20,7 @@ Paths below are relative to `src/` unless stated otherwise.
 
 ## Admin panel and data model
 
-Dashboard and Exam Mode appear first via AdminNavBrand. Payload uses collection registration order and admin.group for Content (Knapps, News Items, Story Timelines, 360° Views), Exam preparation (Current Affairs, Quizzes) and Management (Categories, Users). Media uses admin.group false to hide its navigation entry while keeping uploads available.
+Dashboard, Exam Mode and Daily Challenge appear first via AdminNavBrand. Payload uses collection registration order and admin.group for Content (Knapps, News Items, Story Timelines, 360° Views), Exam preparation (Current Affairs, Quizzes) and Management (Categories, Users). Media uses admin.group false to hide its navigation entry while keeping uploads available.
 
 - Staff log in through /admin or POST /api/users/login. `lib/staff.ts` accepts Payload auth headers or session cookies for the users collection. `lib/access.ts` defines isStaff and isAdmin. Default collection CRUD requires staff unless overridden.
 - **users** holds admin, editor, reviewer and writer accounts. Only admin can create/delete staff through collection access. All staff can read/update. **app-users** holds separate mobile accounts with 30-day tokens and device metadata. Staff can manage these and the four user activity collections. Mobile tokens do not grant staff privileges.
@@ -96,6 +96,11 @@ Send Authorization with Bearer and the app token. `lib/auth.ts` accepts only app
 - GET, PUT and DELETE /exam-mode read, replace and clear app-users.examMode for the signed-in user. GET /exam-mode/feed combines eligible published current affairs, quizzes and subject performance. No new collection. Preferences do not alter the public feeds.
 - lib/examOptions.ts defines goal, stage and subject choices. lib/examMode.ts prioritizes chosen subjects and weak subjects (under 60% across at least five scored questions from the last 100 attempts). Daily quizzes lack subject scores. Staff can tag quizzes by examStage and attach sourced previousQuestions to Current Affairs.
 - Run `node --import tsx --test tests/exam-mode.test.mjs` from the root. See MOBILE_API.md for setup and filtering.
+
+### Daily Learning Challenge
+
+- Staff view /admin/daily-challenge shows activity, completion and weekly leaders. GET /api/mobile/daily-challenge and GET /api/mobile/daily-challenge/leaderboard require an app token. No additional collection or scheduled job. See lib/dailyChallenge.ts and tests/daily-challenge.test.mjs.
+- Server creation dates of reads and quiz attempts determine XP, including historical and synced records. Two first opens and one quiz earn 20 XP each mission plus 10 XP for both. Midnight IST reset, Monday week start. Anonymous mobile leaderboard. Subject mastery reuses learnerPerformance across all exam goals. Quiz completion uses client-reported activity and is unsuitable for prize verification.
 
 ## Operations and imports
 
