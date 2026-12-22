@@ -6,7 +6,7 @@ Source snapshot at 884646a, reviewed 2026-12-21. Start here, then open the relev
 
 One TypeScript Next.js 16 App Router project with React 19, Payload 3.95, MongoDB via Mongoose, Lexical and Sharp. It contains the editorial CMS, mobile backend and import jobs. The root page in `src/app/(frontend)/page.tsx` redirects to /admin, where Payload handles login. The mobile client lives outside this tree.
 
-- Implemented in source — 14 collections, custom admin views, 35 Next route files with 45 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
+- Implemented in source — 15 collections, custom admin views, 37 Next route files with 47 method/path pairs, one Payload CSV endpoint, generated Payload REST and GraphQL. Mobile flows include content discovery, account management, offline sync, reading state and quizzes.
 - Verification — static review and TypeScript check only. No live database, browser, feed or end-to-end checks in this review. No test script in package.json. A completion percentage needs an agreed feature checklist and acceptance tests.
 - No dedicated implementation found for AI assistance, push notifications, subscriptions or payments. Search uses database queries and ranking. Dashboard caching is process-local.
 
@@ -19,6 +19,8 @@ Paths below are relative to `src/` unless stated otherwise.
 - `app/(payload)` mounts /admin, /api/[...slug], /api/graphql and /api/graphql-playground. Payload exposes collection routes such as /api/knapps and /api/knapps/:id. These have their own permissions and response shapes. Mobile routes use Payload's local API and must explicitly enforce ownership and publication.
 
 ## Admin panel and data model
+
+Dashboard and Exam Mode appear first via AdminNavBrand. Payload uses collection registration order and admin.group for Content (Knapps, News Items, Story Timelines, 360° Views), Exam preparation (Current Affairs, Quizzes) and Management (Categories, Users). Media uses admin.group false to hide its navigation entry while keeping uploads available.
 
 - Staff log in through /admin or POST /api/users/login. `lib/staff.ts` accepts Payload auth headers or session cookies for the users collection. `lib/access.ts` defines isStaff and isAdmin. Default collection CRUD requires staff unless overridden.
 - **users** holds admin, editor, reviewer and writer accounts. Only admin can create/delete staff through collection access. All staff can read/update. **app-users** holds separate mobile accounts with 30-day tokens and device metadata. Staff can manage these and the four user activity collections. Mobile tokens do not grant staff privileges.
@@ -46,6 +48,13 @@ Prefix every path in the next two tables with `/api/mobile`. Paged feeds default
 | POST /auth/login | Email and password. Returns token, expiresAt, user. Both auth forms accept optional snake_case or camelCase device fields via lib/device.ts. |
 
 For current affairs and daily quizzes, upsc or mpsc includes records marked both. Omitted examCategory or both allows all exams. Daily selection is stable while the eligible pool remains unchanged.
+
+### 360° Views
+
+- From the root, `node --import tsx src/seed/add-views-360.ts` adds three fictional [Demo] drafts, skipping matching titles. Check the target database first. Citations use example.org placeholders for testing.
+
+- Staff edit /admin/collections/views-360. collections/Views360.ts requires HTTPS citations on facts, perspectives and impacts. Publishing requires a fact and two distinct named voices. Editors verify source accuracy. Draft and review states remain private.
+- Public GET /views-360 accepts page, limit, language and paired itemType/itemId (knapp, news, current-affair or story). GET /views-360/:id returns sourced sections, open questions and available public links. See lib/view360.ts and tests/view360.test.mjs.
 
 ## Signed-in mobile API
 

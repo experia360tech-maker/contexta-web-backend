@@ -5,6 +5,7 @@ export const NewsItems: CollectionConfig = {
   defaultSort: '-publishedAt',
   slug: 'news-items',
   admin: {
+    group: 'Content',
     baseListFilter: ({ req }) => newsLanguageFilter(req.query.newsLanguage),
     useAsTitle: 'headline',
     defaultColumns: ['headline', 'language', 'snippet', 'source', 'url', 'imageUrl', 'category', 'publishedAt', 'createdAt', 'updatedAt'],

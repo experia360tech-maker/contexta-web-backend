@@ -1,6 +1,6 @@
 # Contexta mobile API
 
-[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 38 mobile method/path pairs · Examples use test data.
+[Import the Postman collection](./Contexta-Mobile.postman_collection.json) · 40 mobile method/path pairs · Examples use test data.
 
 ## Start here
 
@@ -77,6 +77,39 @@ Example query `?knappId=REPLACE_WITH_ID`
 Quiz with up to five questions, selected by date in India. Empty pool returns null with 404. Submit the exact returned ID including any exam and date.
 
 Example query `?examCategory=upsc`
+
+## 360° Views
+
+### `GET /views-360` · Public
+
+Published topics sorted by latest edit. Use page and limit. Optional language is en, mr or gu. Omit it for all languages. To show a related topic on a content screen, send both itemType (knapp, news, current-affair or story) and itemId. Example query `?itemType=story&itemId=REPLACE_WITH_STORY_ID`. Invalid filters return 400. Missing or unpublished targets give an empty list.
+
+Returns {docs: View360Summary[], totalDocs, page, totalPages, hasNextPage}. Hide the related section when docs is empty.
+
+### `GET /views-360/:id` · Public
+
+Use the id from the list. Returns View360Detail or 404 with null. Display the overview, facts, attributed perspectives and impact analysis separately. Keep each source link with its claim. Hide empty optional sections. For news links open url. Other links use their respective detail endpoints.
+
+```ts
+type Citation = { sourceName: string, sourceUrl: string }
+type View360Summary = {
+  id: string, title: string, summary: string, language: 'en' | 'mr' | 'gu',
+  updatedAt: string, factCount: number, perspectiveCount: number
+}
+type View360Detail = View360Summary & {
+  facts: Array<Citation & { claim: string }>
+  perspectives: Array<Citation & {
+    voice: string, argument: string,
+    role: 'government' | 'opposition' | 'expert' | 'community' | 'other',
+    stance: 'supporting' | 'opposing' | 'mixed' | 'neutral'
+  }>
+  impacts: Array<Citation & { area: 'economic' | 'social' | 'environmental' | 'other', analysis: string }>
+  openQuestions: string
+  links: Array<{ itemType: 'knapp' | 'news' | 'current-affair' | 'story', itemId: string, title: string, url?: string }>
+}
+```
+
+In Postman run Browse 360° Views to capture view360Id, then 360° View detail. At least one published topic is needed.
 
 ## Account
 

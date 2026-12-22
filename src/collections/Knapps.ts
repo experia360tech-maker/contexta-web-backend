@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 export const Knapps: CollectionConfig = {
   slug: 'knapps',
   admin: {
+    group: 'Content',
     useAsTitle: 'title',
     defaultColumns: [
       'title',

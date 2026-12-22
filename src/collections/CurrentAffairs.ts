@@ -5,7 +5,7 @@ export const CurrentAffairs: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'examCategory', 'subject', 'status', 'publishedAt'],
-    group: 'Content',
+    group: 'Exam preparation',
   },
   access: {
     // read: ({ req }) => (req.user ? true : { status: { equals: 'published' } }),

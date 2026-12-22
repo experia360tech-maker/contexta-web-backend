@@ -6,6 +6,7 @@ export const Stories: CollectionConfig = {
   labels: { singular: 'Story Timeline', plural: 'Story Timelines' },
   defaultSort: '-updatedAt',
   admin: {
+    group: 'Content',
     useAsTitle: 'title',
     defaultColumns: ['title', 'language', 'status', 'updatedAt'],
     description:

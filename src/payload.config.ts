@@ -16,6 +16,7 @@ import { Bookmarks } from './collections/Bookmarks'
 import { QuizAttempts } from './collections/QuizAttempts'
 import { CurrentAffairs } from './collections/CurrentAffairs'
 import { applyAdminFormLayout } from './collections/adminFormLayout'
+import { Views360 } from './collections/Views360'
 import { Stories, StoryFollows } from './collections/Stories'
 import { Reads } from './collections/Reads'
 import { ReadingProgress } from './collections/ReadingProgress'
@@ -24,14 +25,16 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const collections: CollectionConfig[] = [
-  Users,
-  Media,
-  Categories,
+  // Payload displays navigation groups and their links in registration order.
   Knapps,
-  CurrentAffairs,
-  Quizzes,
   NewsItems,
   Stories,
+  Views360,
+  CurrentAffairs,
+  Quizzes,
+  Categories,
+  Users,
+  Media,
   StoryFollows,
   AppUsers,
   Bookmarks,

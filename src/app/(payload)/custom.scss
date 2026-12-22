@@ -86,8 +86,9 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
 }
 #nav-dashboard::before { content: '⊞'; }
 #nav-users::before { content: '♙'; }
-#nav-media::before { content: '▣'; }
+#nav-current-affairs::before { content: '◷'; }
 #nav-categories::before { content: '◇'; }
+#nav-views-360::before, #card-views-360 .card__title::before { content: '◉'; }
 #nav-stories::before { content: '◷'; }
 #nav-knapps::before { content: 'ϟ'; }
 #nav-quizzes::before { content: '▧'; }

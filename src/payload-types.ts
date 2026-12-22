@@ -68,14 +68,15 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
-    categories: Category;
     knapps: Knapp;
-    'current-affairs': CurrentAffair;
-    quizzes: Quiz;
     'news-items': NewsItem;
     stories: Story;
+    'views-360': View360;
+    'current-affairs': CurrentAffair;
+    quizzes: Quiz;
+    categories: Category;
+    users: User;
+    media: Media;
     'story-follows': StoryFollow;
     'app-users': AppUser;
     bookmarks: Bookmark;
@@ -89,14 +90,15 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     knapps: KnappsSelect<false> | KnappsSelect<true>;
-    'current-affairs': CurrentAffairsSelect<false> | CurrentAffairsSelect<true>;
-    quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
     'news-items': NewsItemsSelect<false> | NewsItemsSelect<true>;
     stories: StoriesSelect<false> | StoriesSelect<true>;
+    'views-360': Views360Select<false> | Views360Select<true>;
+    'current-affairs': CurrentAffairsSelect<false> | CurrentAffairsSelect<true>;
+    quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     'story-follows': StoryFollowsSelect<false> | StoryFollowsSelect<true>;
     'app-users': AppUsersSelect<false> | AppUsersSelect<true>;
     bookmarks: BookmarksSelect<false> | BookmarksSelect<true>;
@@ -161,68 +163,6 @@ export interface AppUserAuthOperations {
   };
 }
 /**
- * Manage workspace members, admin roles, and account access across Contexta.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: string;
-  name?: string | null;
-  role: 'admin' | 'editor' | 'reviewer' | 'writer';
-  status: 'active' | 'locked';
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: string;
-  alt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: string;
-  name: string;
-  slug: string;
-  icon?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "knapps".
  */
@@ -255,6 +195,114 @@ export interface Knapp {
   publishedAt?: string | null;
   author?: (string | null) | User;
   reviewer?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  icon?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
+  alt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Manage workspace members, admin roles, and account access across Contexta.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: string;
+  name?: string | null;
+  role: 'admin' | 'editor' | 'reviewer' | 'writer';
+  status: 'active' | 'locked';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news-items".
+ */
+export interface NewsItem {
+  id: string;
+  language: 'en' | 'mr' | 'gu';
+  headline: string;
+  snippet?: string | null;
+  source: string;
+  url: string;
+  imageUrl?: string | null;
+  category?: (string | null) | Category;
+  publishedAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Connect developments across articles. Readers see published timelines in chronological order.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories".
+ */
+export interface Story {
+  id: string;
+  title: string;
+  summary: string;
+  whyItMatters: string;
+  whatNext?: string | null;
+  /**
+   * Event text is public when this story is published. Optional links appear only while their targets are available.
+   */
+  events: {
+    occurredAt: string;
+    headline: string;
+    description: string;
+    news?: (string | null) | NewsItem;
+    knapp?: (string | null) | Knapp;
+    currentAffair?: (string | null) | CurrentAffair;
+    id?: string | null;
+  }[];
+  language: 'en' | 'mr' | 'gu';
+  status: 'draft' | 'in_review' | 'published';
   updatedAt: string;
   createdAt: string;
 }
@@ -328,6 +376,57 @@ export interface CurrentAffair {
   createdAt: string;
 }
 /**
+ * Separate sourced facts from viewpoints. Publish with at least one fact and two distinct voices.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "views-360".
+ */
+export interface View360 {
+  id: string;
+  title: string;
+  summary: string;
+  /**
+   * Check each claim against its source before publishing.
+   */
+  facts?:
+    | {
+        claim: string;
+        sourceName: string;
+        sourceUrl: string;
+        id?: string | null;
+      }[]
+    | null;
+  perspectives?:
+    | {
+        voice: string;
+        role: 'government' | 'opposition' | 'expert' | 'community' | 'other';
+        stance: 'supporting' | 'opposing' | 'mixed' | 'neutral';
+        argument: string;
+        sourceName: string;
+        sourceUrl: string;
+        id?: string | null;
+      }[]
+    | null;
+  impacts?:
+    | {
+        area: 'economic' | 'social' | 'environmental' | 'other';
+        analysis: string;
+        sourceName: string;
+        sourceUrl: string;
+        id?: string | null;
+      }[]
+    | null;
+  openQuestions?: string | null;
+  language: 'en' | 'mr' | 'gu';
+  status: 'draft' | 'in_review' | 'published';
+  knapps?: (string | Knapp)[] | null;
+  news?: (string | NewsItem)[] | null;
+  currentAffairs?: (string | CurrentAffair)[] | null;
+  stories?: (string | Story)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quizzes".
  */
@@ -366,52 +465,6 @@ export interface Quiz {
     explanation?: string | null;
     id?: string | null;
   }[];
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "news-items".
- */
-export interface NewsItem {
-  id: string;
-  language: 'en' | 'mr' | 'gu';
-  headline: string;
-  snippet?: string | null;
-  source: string;
-  url: string;
-  imageUrl?: string | null;
-  category?: (string | null) | Category;
-  publishedAt: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Connect developments across articles. Readers see published timelines in chronological order.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stories".
- */
-export interface Story {
-  id: string;
-  title: string;
-  summary: string;
-  whyItMatters: string;
-  whatNext?: string | null;
-  /**
-   * Event text is public when this story is published. Optional links appear only while their targets are available.
-   */
-  events: {
-    occurredAt: string;
-    headline: string;
-    description: string;
-    news?: (string | null) | NewsItem;
-    knapp?: (string | null) | Knapp;
-    currentAffair?: (string | null) | CurrentAffair;
-    id?: string | null;
-  }[];
-  language: 'en' | 'mr' | 'gu';
-  status: 'draft' | 'in_review' | 'published';
   updatedAt: string;
   createdAt: string;
 }
@@ -569,20 +622,20 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: string | Media;
-      } | null)
-    | ({
-        relationTo: 'categories';
-        value: string | Category;
-      } | null)
-    | ({
         relationTo: 'knapps';
         value: string | Knapp;
+      } | null)
+    | ({
+        relationTo: 'news-items';
+        value: string | NewsItem;
+      } | null)
+    | ({
+        relationTo: 'stories';
+        value: string | Story;
+      } | null)
+    | ({
+        relationTo: 'views-360';
+        value: string | View360;
       } | null)
     | ({
         relationTo: 'current-affairs';
@@ -593,12 +646,16 @@ export interface PayloadLockedDocument {
         value: string | Quiz;
       } | null)
     | ({
-        relationTo: 'news-items';
-        value: string | NewsItem;
+        relationTo: 'categories';
+        value: string | Category;
       } | null)
     | ({
-        relationTo: 'stories';
-        value: string | Story;
+        relationTo: 'users';
+        value: string | User;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: string | Media;
       } | null)
     | ({
         relationTo: 'story-follows';
@@ -678,61 +735,6 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  role?: T;
-  status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  icon?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "knapps_select".
  */
 export interface KnappsSelect<T extends boolean = true> {
@@ -760,6 +762,92 @@ export interface KnappsSelect<T extends boolean = true> {
   publishedAt?: T;
   author?: T;
   reviewer?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news-items_select".
+ */
+export interface NewsItemsSelect<T extends boolean = true> {
+  language?: T;
+  headline?: T;
+  snippet?: T;
+  source?: T;
+  url?: T;
+  imageUrl?: T;
+  category?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories_select".
+ */
+export interface StoriesSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  whyItMatters?: T;
+  whatNext?: T;
+  events?:
+    | T
+    | {
+        occurredAt?: T;
+        headline?: T;
+        description?: T;
+        news?: T;
+        knapp?: T;
+        currentAffair?: T;
+        id?: T;
+      };
+  language?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "views-360_select".
+ */
+export interface Views360Select<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  facts?:
+    | T
+    | {
+        claim?: T;
+        sourceName?: T;
+        sourceUrl?: T;
+        id?: T;
+      };
+  perspectives?:
+    | T
+    | {
+        voice?: T;
+        role?: T;
+        stance?: T;
+        argument?: T;
+        sourceName?: T;
+        sourceUrl?: T;
+        id?: T;
+      };
+  impacts?:
+    | T
+    | {
+        area?: T;
+        analysis?: T;
+        sourceName?: T;
+        sourceUrl?: T;
+        id?: T;
+      };
+  openQuestions?: T;
+  language?: T;
+  status?: T;
+  knapps?: T;
+  news?: T;
+  currentAffairs?: T;
+  stories?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -850,44 +938,58 @@ export interface QuizzesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "news-items_select".
+ * via the `definition` "categories_select".
  */
-export interface NewsItemsSelect<T extends boolean = true> {
-  language?: T;
-  headline?: T;
-  snippet?: T;
-  source?: T;
-  url?: T;
-  imageUrl?: T;
-  category?: T;
-  publishedAt?: T;
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  icon?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stories_select".
+ * via the `definition` "users_select".
  */
-export interface StoriesSelect<T extends boolean = true> {
-  title?: T;
-  summary?: T;
-  whyItMatters?: T;
-  whatNext?: T;
-  events?:
-    | T
-    | {
-        occurredAt?: T;
-        headline?: T;
-        description?: T;
-        news?: T;
-        knapp?: T;
-        currentAffair?: T;
-        id?: T;
-      };
-  language?: T;
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

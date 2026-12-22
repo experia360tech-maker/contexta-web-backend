@@ -16,6 +16,11 @@ const layouts: Record<string, { primary: string; secondary: string; sidebar: str
     secondary: 'URL & Icon',
     sidebar: ['slug', 'icon'],
   },
+  'views-360': {
+    primary: 'Facts, perspectives & impact',
+    secondary: 'Publishing & related content',
+    sidebar: ['language', 'status', 'knapps', 'news', 'currentAffairs', 'stories'],
+  },
   stories: {
     primary: 'Story & Events',
     secondary: 'Publishing',

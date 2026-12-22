@@ -305,6 +305,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
       <nav className="cx-shortcuts" aria-label="Collection shortcuts">
         <Link href="/admin/exam-mode">Exam Mode ↗</Link>
         <Link href="/admin/collections/stories">Story timelines ↗</Link>
+        <Link href="/admin/collections/views-360">360° Views ↗</Link>
         <Link href="/admin/collections/quizzes">Quizzes ({totals.quizzes}) ↗</Link>
         <Link href="/admin/collections/categories">Categories ({totals.categories}) ↗</Link>
       </nav>

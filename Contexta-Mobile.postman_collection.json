@@ -99,6 +99,11 @@
       "key": "storyId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "view360Id",
+      "value": "",
+      "type": "string"
     }
   ],
   "auth": {
@@ -522,6 +527,107 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "360° Views",
+      "item": [
+        {
+          "name": "Browse 360° Views",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/views-360?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "views-360"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "language",
+                  "value": "en",
+                  "disabled": true
+                },
+                {
+                  "key": "itemType",
+                  "value": "knapp",
+                  "disabled": true
+                },
+                {
+                  "key": "itemId",
+                  "value": "{{knappId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Captures the first published topic ID. Enable itemType and itemId together for linked content."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"view360Id\", pm.response.json().docs?.[0]?.id || \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "360° View detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/mobile/views-360/{{view360Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mobile",
+                "views-360",
+                "{{view360Id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "description": "Run Browse 360° Views first with at least one published topic."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected success\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sourced perspectives\", () => pm.expect(pm.response.json().perspectives.length).to.be.at.least(2));"
                 ]
               }
             }

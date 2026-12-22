@@ -6,6 +6,7 @@ const userCreateForm = '@/components/admin/UserCreateForm'
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
+    group: 'Management',
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'role', 'status', 'updatedAt'],
     listSearchableFields: ['email', 'name'],
