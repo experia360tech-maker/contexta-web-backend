@@ -14,9 +14,19 @@ export default function BeforeLogin() {
 
   return (
     <div className="login-brand">
-      <div className="login-brand__mark">C</div>
-      <h1 className="login-brand__title">Contexta Studio</h1>
-      <p className="login-brand__tagline">Your editorial workspace for stories, quizzes and news.</p>
+      <div className="login-brand__identity">
+        <span aria-hidden="true" className="login-brand__mark">
+          C
+        </span>
+        <strong>Contexta</strong>
+        <span className="login-brand__bars" aria-hidden="true">
+          {[14, 23, 18, 30, 20, 27, 34].map((height) => (
+            <span key={height} style={{ height }} />
+          ))}
+        </span>
+      </div>
+      <h1 className="login-brand__title">Welcome back</h1>
+      <p className="login-brand__tagline">Sign in to your editorial workspace.</p>
       {passwordInput?.parentElement &&
         createPortal(<PasswordVisibility input={passwordInput} />, passwordInput.parentElement)}
     </div>

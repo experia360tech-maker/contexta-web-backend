@@ -1,3 +1,5 @@
+@use 'dashboard';
+
 /* Contexta admin theme */
 html[data-theme='light'] {
   --theme-elevation-0: #ffffff;
@@ -441,31 +443,117 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
   svg { width: 16px; height: 16px; }
 }
 
-.login-brand {
-  margin-bottom: 30px;
-  text-align: center;
-
-  &__mark {
-    width: 46px;
-    height: 46px;
-    margin: 0 auto 15px;
-    border-radius: 14px;
-    background: var(--brand-ink);
-    color: #fff;
-    font-size: 18px;
-    font-weight: 750;
-    letter-spacing: 0.04em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__title { margin: 0 0 7px; font-size: 24px; line-height: 1.2; color: var(--brand-ink); }
-  &__tagline { margin: 0; font-size: 14px; color: #718091; }
-}
-
 @media (max-width: 768px) {
   .template-minimal__wrap { padding: 32px 24px; }
+}
+
+/* Keep the dashboard palette local to the staff login form. */
+.template-minimal:has(.login-brand) {
+  --brand-ink: #202521;
+  --brand-line: #dfe5df;
+  --brand-accent: #263b2e;
+  --brand-accent-hover: #41634b;
+  --theme-text: var(--brand-ink);
+  color: var(--brand-ink);
+  background: #f6f8f6;
+  min-height: 100svh;
+  padding: 28px 16px;
+
+  .template-minimal__wrap {
+    max-width: 438px;
+    border-radius: 18px;
+    padding: clamp(23px, 5vw, 38px);
+    box-shadow: 0 4px 18px #15291a06, 0 1px 3px #15291a04;
+  }
+
+  .login-brand {
+    margin-bottom: 26px;
+
+    &__identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #e7eae7;
+      padding-bottom: 20px;
+      margin-bottom: 25px;
+      font-size: 18px;
+      letter-spacing: -.45px;
+    }
+
+    &__mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #dfebde;
+      color: #436d50;
+      font-weight: 750;
+    }
+
+    &__bars {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+      align-items: end;
+      span {
+        width: 7px;
+        border-radius: 3px 3px 1px 1px;
+        background: linear-gradient(to top, #679878 52%, #b4d2be 52% 82%, #dfe6e2 82%);
+      }
+    }
+
+    &__title {
+      margin: 0 0 6px;
+      color: inherit;
+      font-size: clamp(25px, 5vw, 30px);
+      line-height: 1.2;
+      font-weight: 550;
+      letter-spacing: -.85px;
+    }
+
+    &__tagline { margin: 0; font-size: 14px; color: #59655c; }
+  }
+
+  .login__form__inputWrap { gap: 18px; margin-bottom: 12px; }
+  .login__form label { font-size: 13px; font-weight: 550; color: var(--brand-ink); }
+  .login__form input:not([type='hidden']) {
+    min-height: 44px;
+    border-radius: 9px;
+    color: var(--brand-ink);
+    padding-inline-start: 12px;
+    font-size: 16px;
+    &:not([aria-invalid='true'], .error):not(:focus) {
+      border-color: var(--brand-line);
+      box-shadow: 0 1px 3px #1b251905;
+    }
+    &:focus {
+      border-color: #679878;
+      box-shadow: 0 0 0 3px #67987826;
+    }
+  }
+  .user-password-visibility {
+    bottom: 5px;
+    height: 34px;
+    width: 34px;
+    color: #526557;
+    &:hover { background: #edf5ed; }
+  }
+  .login__form a:not(.btn) {
+    display: block;
+    width: fit-content;
+    margin-inline-start: auto;
+    font-size: 13px;
+    text-underline-offset: 3px;
+  }
+  .login__form .btn--style-primary {
+    width: 100%;
+    min-height: 45px;
+    margin: 24px 0 0;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  :is(a, button):focus-visible { outline: 2px solid #42794f; outline-offset: 3px; }
 }
 
 /* Keep admin pages usable on tablets and phones. */
@@ -1110,22 +1198,9 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
     outline: 3px solid var(--brand-accent);
     outline-offset: 2px;
   }
-  .exam-counts, .exam-columns, .exam-panels {
-    display: grid;
-    gap: 16px;
-    align-items: start;
-  }
-  .exam-counts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 22px 0;
-    align-items: stretch;
-    a { text-decoration: none; display: grid; gap: 12px; align-content: space-between; }
-    strong { display: block; font-size: 30px; }
-    a[aria-current] { background: var(--brand-ink); color: white; border-color: var(--brand-ink); }
-    a:hover { border-color: var(--brand-accent); }
-  }
+  .exam-columns { display: grid; gap: 16px; align-items: start; }
   .exam-columns { grid-template-columns: minmax(295px, 1fr) minmax(0, 2fr); }
-  .exam-counts a, section {
+  section {
     border-radius: 16px;
     padding: 20px;
     background: white;
@@ -1133,54 +1208,9 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
     box-shadow: 0 3px 10px #173b6306;
     min-width: 0;
   }
-  form, .exam-pager { display: flex; gap: 8px; flex-wrap: wrap; }
-  form { margin-bottom: 8px; }
-  input, select, button {
-    min-width: 0;
-    background: white;
-    color: var(--brand-ink);
-    border: 1px solid var(--brand-line);
-    border-radius: 9px;
-    padding: 10px 12px;
-    font: inherit;
-    font-size: 14px;
-  }
-  input, select { flex: 1 1 135px; }
-  button { background: var(--brand-ink); color: white; cursor: pointer; }
-  .exam-person, .exam-material {
-    display: block;
-    padding: 12px;
-    margin: 4px 0;
-    text-decoration: none;
-    border-radius: 10px;
-    line-height: 1.5;
-  }
-  .exam-person:hover, .exam-material:hover { background: var(--brand-surface); }
-  .exam-person[aria-current] { background: #fff3ec; box-shadow: inset 3px 0 var(--brand-accent); }
-  .exam-material { border-bottom: 1px solid var(--brand-line); margin-bottom: 10px; }
-  .exam-pager { justify-content: space-between; margin-top: 14px; }
-  .exam-score {
-    background: var(--brand-ink);
-    color: white;
-    padding: 16px;
-    border-radius: 12px;
-    strong { font-size: 26px; margin-right: 8px; }
-  }
-  .exam-stat {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr 46px;
-    align-items: center;
-    gap: 10px;
-    margin: 12px 0;
-    font-size: 14px;
-    progress { width: 100%; accent-color: #269b68; }
-    progress.weak { accent-color: var(--brand-accent); }
-    b { text-align: right; }
-  }
   @container (max-width: 790px) {
     .exam-columns { grid-template-columns: minmax(0, 1fr); }
-    .exam-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .exam-counts a, section { padding: 14px; }
+    section { padding: 14px; }
     .exam-columns > section { max-height: 340px; overflow: auto; }
   }
 }

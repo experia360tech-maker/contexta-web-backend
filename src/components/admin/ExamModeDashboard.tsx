@@ -54,9 +54,24 @@ export default async function ExamModeDashboard(props: AdminViewServerProps) {
       viewType="examMode"
     >
       <Gutter>
-        <div className="exam-page">
-          <h1>Exam Mode</h1>
-          <p>Explore learner preferences, quiz performance and recommended material.</p>
+        <div className="cx-dash cx-exam">
+          <header className="cx-between">
+            <h1>Exam Mode</h1>
+            <div className="cx-controls">
+              <Link
+                className="cx-full"
+                href={req.payload.config.routes.admin + '/collections/current-affairs'}
+              >
+                Current affairs ↗
+              </Link>
+              <Link
+                className="cx-full"
+                href={req.payload.config.routes.admin + '/collections/quizzes'}
+              >
+                Quizzes ↗
+              </Link>
+            </div>
+          </header>
           <nav aria-label="Filter by goal" className="exam-counts">
             {[
               { name: 'All enrolled', value: total, href: path, active: !goal },
@@ -68,19 +83,33 @@ export default async function ExamModeDashboard(props: AdminViewServerProps) {
               })),
             ].map((card) => (
               <Link
+                className="cx-card cx-kpi"
                 key={card.name}
                 href={card.href}
                 prefetch={false}
                 aria-current={card.active ? 'page' : undefined}
               >
-                {card.name}
+                <span>{card.name}</span>
                 <strong>{card.value.toLocaleString('en-IN')}</strong>
+                <small>
+                  {card.href === path ? 'Learners' : 'Share of learners'}
+                  <b>
+                    {card.href === path
+                      ? 'All'
+                      : total
+                        ? Math.round((100 * card.value) / total) + '%'
+                        : '—'}
+                  </b>
+                </small>
               </Link>
             ))}
           </nav>
           <div className="exam-columns">
-            <section>
-              <h2>Learners · {learners.totalDocs}</h2>
+            <section className="cx-card">
+              <div className="cx-between">
+                <h3>Learners · {learners.totalDocs}</h3>
+                {q && <Link href={goal ? path + '?goal=' + goal : path}>Clear search</Link>}
+              </div>
               <form method="get" action={path} key={q + goal}>
                 {goal && <input type="hidden" name="goal" value={goal} />}
                 <input
@@ -109,11 +138,14 @@ export default async function ExamModeDashboard(props: AdminViewServerProps) {
                   className="exam-person"
                   aria-current={selected?.id === u.id ? 'true' : undefined}
                 >
-                  <b>{u.name || u.email}</b>
-                  {u.name && <small>{u.email}</small>}
-                  <small>
-                    {label(u.examMode?.goal ?? '')} · {label(u.examMode?.stage ?? 'both')}
-                  </small>
+                  <i aria-hidden="true">{(u.name?.trim() || u.email).slice(0, 1).toUpperCase()}</i>
+                  <span>
+                    <b>{u.name || u.email}</b>
+                    {u.name && <small>{u.email}</small>}
+                    <small>
+                      {label(u.examMode?.goal ?? '')} · {label(u.examMode?.stage ?? 'both')}
+                    </small>
+                  </span>
                 </Link>
               ))}
               {learners.totalPages > 1 && (
@@ -129,8 +161,11 @@ export default async function ExamModeDashboard(props: AdminViewServerProps) {
               )}
             </section>
             <div className="exam-panels">
-              <section>
-                <h2>Preview a study plan</h2>
+              <section className="cx-card">
+                <div className="cx-between">
+                  <h3>Preview a study plan</h3>
+                  {preview && <Link href={url({ page: String(page) })}>Close preview</Link>}
+                </div>
                 <p>See recommendations without changing a learner’s settings.</p>
                 <form
                   method="get"
@@ -177,13 +212,22 @@ export default async function ExamModeDashboard(props: AdminViewServerProps) {
                   <button type="submit">Preview</button>
                 </form>
               </section>
+              {!feed && (
+                <section className="cx-card exam-empty">
+                  <h3>Explore recommendations</h3>
+                  <p>
+                    Choose a goal and stage above, then select Preview to see matching articles and
+                    quizzes. Learner scores will appear here once you select an enrolled learner.
+                  </p>
+                </section>
+              )}
               {feed && (
                 <>
-                  <section>
-                    <h2>
+                  <section className="cx-card">
+                    <h3>
                       {preview ? 'Preview' : selected?.name || selected?.email} ·{' '}
                       {label(feed.profile.goal)} · {label(feed.profile.stage)}
-                    </h2>
+                    </h3>
                     {preview ? (
                       <p>
                         No personal quiz history is used in this preview.
@@ -197,24 +241,32 @@ export default async function ExamModeDashboard(props: AdminViewServerProps) {
                           {feed.profile.subjects.map(label).join(', ') || 'No preference'}
                         </p>
                         <div className="exam-score">
-                          <strong>
-                            {scored ? Math.round((100 * correct) / scored) + '%' : '—'}
-                          </strong>{' '}
-                          Accuracy · {correct} correct out of {scored}
+                          <span>
+                            Accuracy
+                            <strong>
+                              {scored ? Math.round((100 * correct) / scored) + '%' : '—'}
+                            </strong>
+                          </span>
+                          <span>
+                            Correct
+                            <strong>
+                              {correct} / {scored}
+                            </strong>
+                          </span>
+                          <span>
+                            To practice<strong>{feed.weakSubjects.length}</strong>
+                          </span>
                         </div>
                         <h3>Subject performance</h3>
-                        {stats.length ? (
-                          <p>
-                            Weak subjects ·{' '}
-                            {feed.weakSubjects.map(label).join(', ') || 'None flagged'}
-                          </p>
-                        ) : (
-                          <p>No matching subject scores yet.</p>
-                        )}
+                        {!stats.length && <p>No matching subject scores yet.</p>}
                         {stats.map((s) => (
                           <div key={s.subject} className="exam-stat">
                             <span>
-                              {label(s.subject)} · {s.correct}/{s.total}
+                              {label(s.subject)}{' '}
+                              <small>
+                                {s.correct}/{s.total}
+                              </small>
+                              {s.weak && <em>Practice</em>}
                             </span>
                             <progress
                               aria-label={label(s.subject)}
@@ -233,44 +285,46 @@ export default async function ExamModeDashboard(props: AdminViewServerProps) {
                       </>
                     )}
                   </section>
-                  {(['currentAffairs', 'quizzes'] as const).map((key) => {
-                    const slug = key === 'quizzes' ? 'quizzes' : 'current-affairs'
-                    return (
-                      <section key={key}>
-                        <h2>
-                          {key === 'quizzes'
-                            ? 'Recommended quizzes'
-                            : 'Recommended current affairs'}
-                        </h2>
-                        {!feed[key].length && <p>No matching content yet.</p>}
-                        {feed[key].map((item) => (
-                          <Link
-                            className="exam-material"
-                            prefetch={false}
-                            key={item.id}
-                            href={
-                              req.payload.config.routes.admin +
-                              '/collections/' +
-                              slug +
-                              '/' +
-                              item.id
-                            }
-                          >
-                            <b>{item.title} ↗</b>
-                            <small>
-                              {label(item.subject ?? 'Uncategorized')}
-                              {'previousQuestions' in item
-                                ? ' · ' + item.previousQuestions.length + ' past questions'
-                                : ' · ' + item.questions.length + ' questions'}
-                            </small>
+                  <div className="exam-recs">
+                    {(['currentAffairs', 'quizzes'] as const).map((key) => {
+                      const slug = key === 'quizzes' ? 'quizzes' : 'current-affairs'
+                      return (
+                        <section key={key}>
+                          <h3>
+                            {key === 'quizzes'
+                              ? 'Recommended quizzes'
+                              : 'Recommended current affairs'}
+                          </h3>
+                          {!feed[key].length && <p>No matching content yet.</p>}
+                          {feed[key].map((item) => (
+                            <Link
+                              className="exam-material"
+                              prefetch={false}
+                              key={item.id}
+                              href={
+                                req.payload.config.routes.admin +
+                                '/collections/' +
+                                slug +
+                                '/' +
+                                item.id
+                              }
+                            >
+                              <b>{item.title} ↗</b>
+                              <small>
+                                {label(item.subject ?? 'Uncategorized')}
+                                {'previousQuestions' in item
+                                  ? ' · ' + item.previousQuestions.length + ' past questions'
+                                  : ' · ' + item.questions.length + ' questions'}
+                              </small>
+                            </Link>
+                          ))}
+                          <Link href={req.payload.config.routes.admin + '/collections/' + slug}>
+                            Manage {key === 'quizzes' ? 'quizzes' : 'current affairs'} →
                           </Link>
-                        ))}
-                        <Link href={req.payload.config.routes.admin + '/collections/' + slug}>
-                          Manage {key === 'quizzes' ? 'quizzes' : 'current affairs'} →
-                        </Link>
-                      </section>
-                    )
-                  })}
+                        </section>
+                      )
+                    })}
+                  </div>
                 </>
               )}
             </div>

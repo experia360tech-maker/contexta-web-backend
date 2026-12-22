@@ -1,152 +1,253 @@
 'use client'
 
-import React, { useState, useId } from 'react'
+import React, { useState } from 'react'
+import Link from 'next/link'
 import type { DashboardData } from '@/lib/dashboard'
 
 const series = [
-  ['all', 'All articles'],
-  ['knapps', 'Knapps'],
-  ['news', 'News'],
-  ['currentAffairs', 'Current affairs'],
+  { key: 'knapps', label: 'Knapps', color: '#679878' },
+  { key: 'news', label: 'News', color: '#b4d2be' },
+  { key: 'currentAffairs', label: 'Current affairs', color: '#dfe6e2' },
 ] as const
+type Metric = (typeof series)[number]['key'] | 'all'
+const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' })
 
-export function DashboardActivity({ data }: { data: DashboardData['timeline'] }) {
+export function DashboardActivity({
+  data,
+  children,
+  sidebar,
+  metrics,
+}: {
+  data: DashboardData['timeline']
+  children: React.ReactNode
+  sidebar: React.ReactNode
+  metrics: React.ReactNode
+}) {
   const [days, setDays] = useState(14)
-  const [metric, setMetric] = useState<(typeof series)[number][0]>('all')
-  const [active, setActive] = useState<number | null>(null)
-  const gradient = useId()
-  const rows = data.slice(-days).map((d) => ({
-    label: new Date(d.date + 'T00:00:00Z').toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'UTC',
-    }),
-    value: metric === 'all' ? d.knapps + d.news + d.currentAffairs : d[metric],
-  }))
-  const sum = rows.reduce((n, d) => n + d.value, 0)
-  const step = Math.max(1, Math.ceil(Math.max(0, ...rows.map((d) => d.value)) / 4))
-  const points = rows.map((r, i) => ({
-    x: (100 * i) / Math.max(rows.length - 1, 1),
-    y: 100 - (r.value * 25) / step,
-  }))
-  const line = points.map(({ x, y }) => x + ',' + y).join(' ')
+  const [metric, setMetric] = useState<Metric>('all')
+  const [selected, setSelected] = useState(data.length - 1)
+  const [hover, setHover] = useState<number | null>(null)
+  const active = data[selected]
+  const weekStart = selected < 7 ? 0 : 7
+  const week = data.slice(weekStart, weekStart + 7)
+  const offset = Math.max(0, data.length - days)
+  const shown = data.slice(offset)
+  const keys = series.filter((s) => metric === 'all' || s.key === metric)
+  const totals = shown.map((row) => keys.reduce((sum, s) => sum + row[s.key], 0))
+  const step = Math.max(1, Math.ceil(Math.max(...totals) / 4))
+  const choose = (i: number) => {
+    setSelected(i)
+    if (i < offset) setDays(14)
+  }
   return (
-    <section className="cx-card cx-activity">
-      <div className="cx-between">
-        <h3>Articles added</h3>
-        <div className="cx-range">
-          {[7, 14].map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={days === n}
-              onClick={() => {
-                setDays(n)
-                setActive(null)
-              }}
-            >
-              {n} days
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="cx-filters">
-        {series.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={key === metric}
-            onClick={() => {
-              setMetric(key)
-              setActive(null)
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="cx-value">
-        <strong>{sum.toLocaleString('en-IN')}</strong> in the last {days} days
-      </div>
-      <div className="cx-chart">
-        {[0, 1, 2, 3, 4].map((n) => (
-          <div className="cx-guide" key={n} style={{ bottom: n * 25 + '%' }}>
-            <span>
-              {(step * n).toLocaleString('en-IN', {
-                notation: 'compact',
-                maximumFractionDigits: 2,
-              })}
-            </span>
-          </div>
-        ))}
-        {sum > 0 && (
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            width="100%"
-            height="100%"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id={gradient} x2="0" y2="1">
-                <stop stopColor="#F36B32" stopOpacity=".28" />
-                <stop offset="1" stopColor="#F36B32" stopOpacity=".02" />
-              </linearGradient>
-            </defs>
-            <polygon points={'0,100 ' + line + ' 100,100'} fill={'url(#' + gradient + ')'} />
-            <polyline
-              points={line}
-              vectorEffect="non-scaling-stroke"
-              stroke="#F36B32"
-              strokeWidth="3"
-              strokeLinejoin="round"
-              fill="none"
-            />
-          </svg>
-        )}
-        {!sum && <span className="cx-no-data">No articles added</span>}
-        {rows.map((d, i) => {
-          const { x, y } = points[i]
-          return (
-            <React.Fragment key={d.label}>
-              <button
-                className="cx-point"
-                type="button"
-                aria-label={d.label + ', ' + d.value + ' articles'}
-                style={{ left: x + '%', top: y + '%' }}
-                onMouseEnter={() => setActive(i)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-                onClick={() => setActive(i)}
+    <div className="cx-layout">
+      <div className="cx-main">
+        {metrics}
+        <section className="cx-card cx-activity">
+          <div className="cx-between">
+            <h3>Content activity</h3>
+            <div className="cx-controls">
+              <select
+                aria-label="Content type"
+                value={metric}
+                onChange={(e) => setMetric(e.target.value as Metric)}
               >
-                {active === i && (
-                  <span
-                    style={{
-                      transform:
-                        x < 20
-                          ? 'translateX(-20%)'
-                          : x > 80
-                            ? 'translateX(-80%)'
-                            : 'translateX(-50%)',
-                    }}
-                  >
-                    {d.label} · {d.value}
+                <option value="all">All content</option>
+                {series.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Chart period"
+                value={days}
+                onChange={(e) => {
+                  const n = Number(e.target.value)
+                  setDays(n)
+                  if (selected < data.length - n) setSelected(data.length - 1)
+                }}
+              >
+                <option value={7}>7 days</option>
+                <option value={14}>14 days</option>
+              </select>
+            </div>
+          </div>
+          <div className="cx-legend">
+            {keys.map((s) => (
+              <span key={s.key}>
+                <i style={{ background: s.color }} />
+                {s.label}
+              </span>
+            ))}
+          </div>
+          <div className="cx-plot">
+            {[0, 1, 2, 3, 4].map((n) => (
+              <div key={n} className="cx-guide" style={{ bottom: n * 25 + '%' }}>
+                <span>{(step * n).toLocaleString('en-IN', { notation: 'compact' })}</span>
+              </div>
+            ))}
+            {shown.map((day, i) => {
+              const date = format(day.date, { day: 'numeric', month: 'short' })
+              const description = keys.map((s) => s.label + ' ' + day[s.key]).join(', ')
+              return (
+                <button
+                  type="button"
+                  key={day.date}
+                  aria-label={date + ', ' + description}
+                  aria-pressed={selected === i + offset}
+                  className="cx-bar"
+                  onMouseEnter={() => setHover(i)}
+                  onFocus={() => setHover(i)}
+                  onMouseLeave={() => setHover(null)}
+                  onBlur={() => setHover(null)}
+                  onClick={() => choose(i + offset)}
+                >
+                  <span className="cx-stack" style={{ height: (totals[i] * 25) / step + '%' }}>
+                    {keys.map((s) => (
+                      <i
+                        key={s.key}
+                        style={{
+                          height: (day[s.key] * 100) / (totals[i] || 1) + '%',
+                          background: s.color,
+                        }}
+                      />
+                    ))}
                   </span>
-                )}
-              </button>
-              {(i === 0 ||
-                i === rows.length - 1 ||
-                i === Math.floor(rows.length / 2) ||
-                (days === 14 && (i === 3 || i === 10))) && (
-                <span className="cx-date" style={{ left: x + '%' }}>
-                  {d.label}
-                </span>
-              )}
-            </React.Fragment>
-          )
-        })}
+                  <span className="cx-x">{day.date.slice(-2)}</span>
+                  {hover === i && (
+                    <span
+                      className="cx-tooltip"
+                      style={{
+                        left: i < 2 ? '0' : undefined,
+                        right: i > shown.length - 3 ? '0' : undefined,
+                      }}
+                    >
+                      {date}
+                      <br />
+                      {keys.map((s) => (
+                        <span key={s.key}>
+                          {s.label} · {day[s.key]}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+            {totals.every((n) => !n) && (
+              <span className="cx-empty-plot">No additions in this period</span>
+            )}
+          </div>
+        </section>
+        {children}
       </div>
-    </section>
+      <aside className="cx-card cx-side">
+        {active && (
+          <>
+            <div className="cx-between">
+              <h3>Calendar</h3>
+              <small>India time</small>
+            </div>
+            <p>Daily content additions</p>
+            <div className="cx-month">
+              <button
+                type="button"
+                aria-label="Previous week"
+                disabled={!weekStart}
+                onClick={() => choose(selected - 7)}
+              >
+                ‹
+              </button>
+              <b>
+                {format(week[0].date, { day: 'numeric', month: 'short' })} –{' '}
+                {format(week[week.length - 1].date, {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </b>
+              <button
+                type="button"
+                aria-label="Next week"
+                disabled={weekStart + 7 >= data.length}
+                onClick={() => choose(Math.min(data.length - 1, selected + 7))}
+              >
+                ›
+              </button>
+            </div>
+            <div className="cx-week">
+              {week.map((d, i) => (
+                <button
+                  key={d.date}
+                  type="button"
+                  aria-label={d.date}
+                  aria-current={d === data.at(-1) ? 'date' : undefined}
+                  aria-pressed={d === active}
+                  onClick={() => choose(i + weekStart)}
+                >
+                  {d.date.slice(-2)}
+                  <small>{format(d.date, { weekday: 'short' })}</small>
+                </button>
+              ))}
+            </div>
+            <div className="cx-strip">
+              {active === data.at(-1) ? 'Today · ' : ''}
+              {format(active.date, { day: 'numeric', month: 'long' })}
+            </div>
+            {series.map((s) => (
+              <div key={s.key} className={'cx-tile cx-' + s.key}>
+                <i aria-hidden="true">{s.label[0]}</i>
+                <span>{s.label}</span>
+                <b>{active[s.key]}</b>
+              </div>
+            ))}
+          </>
+        )}
+        {sidebar}
+      </aside>
+    </div>
+  )
+}
+
+export function DashboardSearch({ items }: { items: { title: string; href: string }[] }) {
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const results = items
+    .filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase()))
+    .slice(0, 8)
+  return (
+    <div
+      className="cx-search"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setOpen(false)
+      }}
+    >
+      <input
+        type="search"
+        aria-label="Search dashboard links and recent articles"
+        placeholder="Search dashboard…"
+        value={query}
+        onFocus={() => setOpen(true)}
+        onChange={(e) => {
+          setQuery(e.target.value)
+          setOpen(true)
+        }}
+      />
+      {open && (
+        <div className="cx-results">
+          {results.map((r) => (
+            <Link key={r.href} href={r.href} prefetch={false} onClick={() => setOpen(false)}>
+              {r.title}
+            </Link>
+          ))}
+          {!results.length && <span>No matching links or recent articles</span>}
+        </div>
+      )}
+    </div>
   )
 }
