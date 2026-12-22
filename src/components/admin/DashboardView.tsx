@@ -56,7 +56,14 @@ function Legend({ items }: { items: { color: string; label: string }[] }) {
 
 const statusColors = { published: C.sage, in_review: C.purple, draft: C.clay }
 
-export function DashboardView({ data }: { data: DashboardData }) {
+type DashboardProps = {
+  data: DashboardData
+  showReports: boolean
+  canCreate: boolean
+  manageUsers: boolean
+}
+
+export function DashboardView({ data, showReports, canCreate, manageUsers }: DashboardProps) {
   const { totals, needsAttention: na, knapps, news, currentAffairs: ca, users, timeline } = data
   const { attempts, withNews, added, last } = news.imports
   const attention =
@@ -85,7 +92,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
   ]
   const shortcuts = [
     ...collections,
-    { slug: 'users', title: 'Users' },
+    ...(manageUsers ? [{ slug: 'users', title: 'Users' }] : []),
     { slug: 'stories', title: 'Story timelines' },
     { slug: 'views-360', title: '360° Views' },
     { slug: 'quizzes', title: 'Quizzes' },
@@ -105,8 +112,10 @@ export function DashboardView({ data }: { data: DashboardData }) {
   ].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
   const links = [
     ...shortcuts,
-    { title: 'Exam Mode', href: '/admin/exam-mode' },
-    { title: 'Daily Challenge', href: '/admin/daily-challenge' },
+    ...(showReports ? [
+      { title: 'Exam Mode', href: '/admin/exam-mode' },
+      { title: 'Daily Challenge', href: '/admin/daily-challenge' },
+    ] : []),
     ...recent.map(({ title, href }) => ({ title, href })),
     ...news.recentlyAdded.map((n) => ({
       title: n.headline,
@@ -205,23 +214,29 @@ export function DashboardView({ data }: { data: DashboardData }) {
         <h2>Dashboard</h2>
         <div className="cx-controls">
           <DashboardSearch items={links} />
-          <Link className="cx-full" href="/admin/collections/knapps/create">
-            + New Knapp
-          </Link>
-          <Link className="cx-full" href="/admin/collections/current-affairs/create">
-            + Current affair
-          </Link>
+          {canCreate && (
+            <>
+              <Link className="cx-full" href="/admin/collections/knapps/create">
+                + New Knapp
+              </Link>
+              <Link className="cx-full" href="/admin/collections/current-affairs/create">
+                + Current affair
+              </Link>
+            </>
+          )}
         </div>
       </header>
       <DashboardActivity data={timeline} metrics={metrics} sidebar={sidebar}>
         <div className="cx-lower">
           <section className="cx-card">
             <h3>App overview</h3>
-            <Link href="/admin/collections/users" className="cx-audience">
-              <small>Registered learners</small>
+            <div className="cx-audience">
+              <small>
+                {manageUsers ? <Link href="/admin/collections/users">Registered learners ↗</Link> : 'Registered learners'}
+              </small>
               <strong>{users.appUsers.toLocaleString('en-IN')}</strong>
               <small>+{users.newLast7Days} in the last 7 days</small>
-            </Link>
+            </div>
             <div className="cx-counts">
               <span>
                 Bookmarks<b>{users.bookmarks}</b>
@@ -255,7 +270,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
         <div className="cx-controls">
           <Link href="/admin/collections/stories">Story timelines ↗</Link>
           <Link href="/admin/collections/views-360">360° Views ↗</Link>
-          <Link href="/admin/exam-mode">Exam Mode ↗</Link>
+          {showReports && <Link href="/admin/exam-mode">Exam Mode ↗</Link>}
         </div>
         <small>Updated {when} IST</small>
       </div>

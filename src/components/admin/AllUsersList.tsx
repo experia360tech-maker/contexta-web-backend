@@ -43,7 +43,7 @@ export default async function AllUsersList(props: ListViewServerProps) {
     resolvedFilterOptions: props.resolvedFilterOptions,
     viewType: props.viewType,
   }
-  const staffOnly = props.viewType === 'trash' || searchParams?.accounts === 'staff'
+  const staffOnly = user.role !== 'admin' || props.viewType === 'trash' || searchParams?.accounts === 'staff'
   if (staffOnly) return <AllUsersListLayout nativeList={nativeList} staffOnly />
 
   const search = typeof searchParams?.q === 'string' ? searchParams.q.trim().slice(0, 100) : ''

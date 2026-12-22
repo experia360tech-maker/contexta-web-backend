@@ -28,12 +28,6 @@ export const Knapps: CollectionConfig = {
       'updatedAt',
     ],
   },
-  access: {
-    // Logged-in editorial users see everything; the public only sees published Knapps.
-    // read: ({ req }) => (req.user ? true : { status: { equals: 'published' } }),
-    read: ({ req }) =>
-      req.user?.collection === 'users' ? true : { status: { equals: 'published' } },
-  },
   fields: [
     { name: 'title', type: 'text', required: true },
     { name: 'category', type: 'relationship', relationTo: 'categories', required: true },

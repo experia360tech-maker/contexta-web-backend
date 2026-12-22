@@ -1,3 +1,4 @@
+import { active } from './access'
 import { getClient } from './client'
 
 // Reads the token sent with the request and returns the logged-in EDITORIAL user (admin panel account), or null.
@@ -6,6 +7,6 @@ import { getClient } from './client'
 export async function getStaffUser(req: Request) {
   const payload = await getClient()
   const { user } = await payload.auth({ headers: req.headers })
-  if (!user || user.collection !== 'users') return { payload, user: null }
+  if (!active(user)) return { payload, user: null }
   return { payload, user }
 }

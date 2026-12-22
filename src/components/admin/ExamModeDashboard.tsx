@@ -1,3 +1,4 @@
+import { can } from '@/lib/access'
 import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -20,7 +21,7 @@ const label = (key: string) =>
 
 export default async function ExamModeDashboard(props: AdminViewServerProps) {
   const { req, visibleEntities, permissions, locale } = props.initPageResult
-  if (req.user?.collection !== 'users') notFound()
+  if (!can(req.user, 'learners')) notFound()
   const path = req.payload.config.routes.admin + '/exam-mode'
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(props.searchParams ?? {})) {

@@ -1,6 +1,5 @@
 import { examGoals, examStages, examSubjects } from '../lib/examOptions'
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/lib/access'
 
 export const AppUsers: CollectionConfig = {
   slug: 'app-users',
@@ -15,7 +14,6 @@ export const AppUsers: CollectionConfig = {
     maxLoginAttempts: 5,
     lockTime: 10 * 60 * 1000, // 10 minutes
   },
-  access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
   fields: [
     { name: 'name', type: 'text' },
     {

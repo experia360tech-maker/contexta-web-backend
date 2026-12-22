@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  useAuth,
   useBulkUpload,
   useConfig,
   useListDrawerContext,
@@ -14,8 +15,18 @@ import { usePathname, useRouter } from 'next/navigation'
 import { transformColumnsToSearchParams } from 'payload/shared'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { articles } from '@/lib/access'
 import { newsLanguages } from '@/lib/news/language'
 import { BookmarkExportButton } from './BookmarkAdmin'
+
+const queues = [
+  ['All', ''],
+  ['Drafts', 'where[status][equals]=draft'],
+  ['Needs review', 'where[status][equals]=in_review&where[reviewDecision][not_equals]=approved'],
+  ['Returned', 'where[status][equals]=draft&where[reviewDecision][equals]=returned'],
+  ['Approved', 'where[status][equals]=in_review&where[reviewDecision][equals]=approved'],
+  ['Published', 'where[status][equals]=published'],
+] as const
 
 export default function CollectionListCreate({
   collectionSlug,
@@ -26,6 +37,8 @@ export default function CollectionListCreate({
   hasCreatePermission?: boolean
   newDocumentURL?: string
 }) {
+  const { permissions } = useAuth()
+  const access = permissions?.collections?.[collectionSlug]
   const { isInDrawer } = useListDrawerContext()
   const pathname = usePathname()
   const { columns } = useTableColumns()
@@ -56,16 +69,25 @@ export default function CollectionListCreate({
   const collection = getEntityConfig({ collectionSlug })
   if (!collection) return null
 
-  const canCreate = Boolean(hasCreatePermission && newDocumentURL)
+  const canCreate = Boolean(hasCreatePermission && access?.create && newDocumentURL)
   const canBulkUpload = Boolean(
-    hasCreatePermission &&
+    hasCreatePermission && access?.create &&
     collection.upload?.bulkUpload &&
     !collection.upload.hideFileInputOnCreate,
   )
-  const canExport = collectionSlug === 'bookmarks'
+  const canExport = collectionSlug === 'bookmarks' && access?.read
   const isNews = collectionSlug === 'news-items'
   const language = 'newsLanguage' in query ? query.newsLanguage : undefined
-  if (!canCreate && !canBulkUpload && !canExport && !isNews) return null
+  const stages = articles.includes(collectionSlug) && (
+    <nav className="review-queues" aria-label="Editorial workflow">
+      {queues.map(([label, filter]) => (
+        <Link key={label} prefetch={false} href={filter ? `${pathname}?${filter}` : pathname}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  )
+  if (!canCreate && !canBulkUpload && !canExport && !isNews) return stages || null
 
   function openBulkUpload() {
     setCollectionSlug(collectionSlug)
@@ -120,6 +142,7 @@ export default function CollectionListCreate({
 
   return (
     <>
+      {stages}
       <span
         hidden
         ref={(slot) => {

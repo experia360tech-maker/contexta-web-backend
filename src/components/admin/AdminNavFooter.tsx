@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 import AdminLogoutButton from './AdminLogoutButton'
 
@@ -23,13 +24,13 @@ export default function AdminNavFooter({ user }: AdminNavFooterProps) {
       <div className="contexta-admin-logout">
         <AdminLogoutButton />
       </div>
-      <div className="contexta-admin-profile">
+      <Link href="/admin/account" className="contexta-admin-profile" title="My profile">
         <span className="contexta-admin-profile__avatar">{initials || 'A'}</span>
         <span className="contexta-admin-profile__copy">
           <strong>{name}</strong>
           <small>{user?.role === 'admin' ? 'Super Admin' : user?.role || 'Admin'}</small>
         </span>
-      </div>
+      </Link>
     </div>
   )
 }

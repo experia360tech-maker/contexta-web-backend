@@ -13,13 +13,14 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { DefaultCellComponentProps } from 'payload'
 import { formatAdminURL } from 'payload/shared'
+import { articleActions, articles } from '@/lib/access'
 import { useState } from 'react'
 
 export default function CollectionRowActions({
   collectionSlug,
   rowData,
 }: DefaultCellComponentProps) {
-  const { permissions } = useAuth()
+  const { permissions, user } = useAuth()
   const { config } = useConfig()
   const { data, handlePageChange } = useListQuery()
   const { isInDrawer } = useListDrawerContext()
@@ -28,6 +29,15 @@ export default function CollectionRowActions({
   const collectionPermissions = permissions?.collections?.[collectionSlug]
 
   if (isInDrawer || rowData.id == null || !collectionPermissions) return null
+
+  const actions = articles.includes(collectionSlug) ? articleActions(user, rowData) : null
+  const action = !actions || actions.edit ? 'Edit record'
+    : actions.publish ? 'Publish submission'
+    : actions.review ? 'Review submission' : actions.reopen ? 'Return to draft' : null
+  const canUpdate = collectionPermissions.update && action
+  const canDelete = collectionPermissions.delete &&
+    !(collectionSlug === 'users' && user?.id === rowData.id)
+  if (!canUpdate && !canDelete) return null
 
   const id = encodeURIComponent(rowData.id)
   const documentURL = formatAdminURL({
@@ -60,12 +70,12 @@ export default function CollectionRowActions({
 
   return (
     <div className="collection-row-actions">
-      {collectionPermissions.update && (
-        <Link aria-label="Edit record" href={documentURL} title="Edit record">
-          <EditIcon />
+      {canUpdate && (
+        <Link aria-label={canUpdate} href={documentURL} title={canUpdate}>
+          {action === 'Edit record' ? <EditIcon /> : <span aria-hidden>{actions?.publish ? '↑' : actions?.review ? '✓' : '↶'}</span>}
         </Link>
       )}
-      {collectionPermissions.delete && (
+      {canDelete && (
         <button
           aria-label="Delete record"
           disabled={deleting}

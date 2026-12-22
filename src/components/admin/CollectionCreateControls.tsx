@@ -1,6 +1,6 @@
 'use client'
 
-import { useConfig, useDocumentInfo, useEditDepth, useTranslation } from '@payloadcms/ui'
+import { useAuth, useConfig, useDocumentInfo, useEditDepth, useTranslation } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
@@ -8,7 +8,8 @@ import { formatAdminURL } from 'payload/shared'
 import CollectionSaveButton from './CollectionSaveButton'
 
 export default function CollectionCreateControls() {
-  const { docConfig, id } = useDocumentInfo()
+  const { docConfig, id, hasSavePermission } = useDocumentInfo()
+  const { user } = useAuth()
   const { config } = useConfig()
   const { i18n } = useTranslation()
   const depth = useEditDepth()
@@ -38,7 +39,8 @@ export default function CollectionCreateControls() {
   const singular =
     typeof labels.singular === 'string' ? labels.singular : labels.singular[i18n.language]
   const plural = typeof labels.plural === 'string' ? labels.plural : labels.plural[i18n.language]
-  const listURL = formatAdminURL({
+  const selfService = slug === 'users' && user?.role !== 'admin'
+  const listURL = selfService ? config.routes.admin : formatAdminURL({
     adminRoute: config.routes.admin,
     path: `/collections/${slug}`,
   })
@@ -56,7 +58,7 @@ export default function CollectionCreateControls() {
         createPortal(
           <div className="collection-form-actions">
             <Link className="collection-create-cancel" href={listURL}>
-              Cancel
+              {hasSavePermission ? 'Cancel' : selfService ? 'Dashboard' : 'Back to list'}
             </Link>
             <CollectionSaveButton />
           </div>,

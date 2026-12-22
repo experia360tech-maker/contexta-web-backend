@@ -1,6 +1,6 @@
 'use client'
 
-import { SelectField, useEditDepth, useField, useFormFields } from '@payloadcms/ui'
+import { SelectField, useAuth, useDocumentInfo, useEditDepth, useField, useFormFields } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import { type ComponentProps, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -54,6 +54,9 @@ type UserStatusProps = ComponentProps<typeof SelectField>
 
 function UserStatusCards({ field, path, readOnly }: UserStatusProps) {
   const { disabled, errorMessage, setValue, showError, value } = useField<string>({ path })
+  const { user } = useAuth()
+  const { id } = useDocumentInfo()
+  const self = id != null && id === user?.id
   const role = useFormFields(([fields]) => fields.role?.value)
   const roleLabel =
     typeof role === 'string' ? role.charAt(0).toUpperCase() + role.slice(1) : 'Writer'
@@ -62,10 +65,14 @@ function UserStatusCards({ field, path, readOnly }: UserStatusProps) {
     <section className="user-access-card" aria-labelledby="user-access-heading">
       <header>
         <h2 id="user-access-heading">Access &amp; Status</h2>
-        <p>Set the account status and review its assigned role.</p>
+        <p>
+          {self ? 'Another administrator must change your role or account status.'
+            : id == null ? 'Choose whether this staff member can sign in.'
+            : 'Changing access signs this member out on all devices.'}
+        </p>
       </header>
       <fieldset
-        disabled={disabled || readOnly}
+        disabled={disabled || readOnly || self}
         aria-describedby={showError ? 'user-status-error' : undefined}
       >
         <legend>Account Status {field.required && <span aria-hidden="true">*</span>}</legend>
@@ -93,6 +100,9 @@ function UserStatusCards({ field, path, readOnly }: UserStatusProps) {
           </p>
         )}
       </fieldset>
+      {value === 'locked' && (
+        <p role="status">Locked accounts cannot sign in or reset their password until reactivated.</p>
+      )}
       <div className="user-role-scope">
         <h3>Role Scope</h3>
         <p>{roleLabel} is the role assigned to this workspace member.</p>

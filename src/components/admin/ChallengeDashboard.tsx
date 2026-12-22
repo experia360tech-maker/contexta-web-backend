@@ -1,3 +1,4 @@
+import { can } from '@/lib/access'
 import React from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -8,7 +9,7 @@ import { activity, bonus, maxXP, rules, weeklyResults } from '@/lib/dailyChallen
 
 export default async function ChallengeDashboard(props: AdminViewServerProps) {
   const { req, visibleEntities, permissions, locale } = props.initPageResult
-  if (req.user?.collection !== 'users') notFound()
+  if (!can(req.user, 'learners')) notFound()
   const now = new Date()
   const { today, activeToday, finishedToday, weekStart, weekEnd, ranked } = weeklyResults(
     await activity(req.payload, now),

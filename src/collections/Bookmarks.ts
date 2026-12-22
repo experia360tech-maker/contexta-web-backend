@@ -1,5 +1,4 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/lib/access'
 import { bookmarkSearchFields, exportBookmarks } from '@/lib/exportBookmarks'
 
 const adminComponent = '@/components/admin/BookmarkAdmin'
@@ -16,7 +15,6 @@ export const Bookmarks: CollectionConfig = {
       Description: `${adminComponent}#BookmarkListDescription`,
     },
   },
-  access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
   endpoints: [exportBookmarks],
   indexes: [{ fields: ['user', 'itemType', 'itemId'], unique: true }],
   fields: [

@@ -4,7 +4,7 @@ import path from 'path'
 import { buildConfig, type CollectionConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
-import { isStaff } from './lib/access'
+import { collectionAccess, editorialFields, editorialHooks } from './lib/editorialAccess'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
@@ -69,15 +69,10 @@ export default buildConfig({
   },
   collections: collections.map((collection) => ({
     ...collection,
-    access: {
-      create: isStaff,
-      read: isStaff,
-      update: isStaff,
-      delete: isStaff,
-      ...collection.access,
-    },
+    access: { ...collection.access, ...collectionAccess(collection.slug) },
+    hooks: editorialHooks(collection),
     fields: [
-      ...applyAdminFormLayout(collection.slug, collection.fields),
+      ...applyAdminFormLayout(collection.slug, editorialFields(collection.slug, collection.fields)),
       {
         name: 'actions',
         label: 'Action',

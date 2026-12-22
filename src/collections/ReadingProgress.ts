@@ -1,5 +1,4 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/lib/access'
 
 // Where each user stopped reading. Powers the "Continue reading" card on the home screen.
 export const ReadingProgress: CollectionConfig = {
@@ -9,7 +8,6 @@ export const ReadingProgress: CollectionConfig = {
     group: 'App users',
     defaultColumns: ['user', 'itemType', 'itemId', 'tab', 'completed', 'updatedAt'],
   },
-  access: { create: isStaff, read: isStaff, update: isStaff, delete: isStaff },
   indexes: [{ fields: ['user', 'itemType', 'itemId'], unique: true }],
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'app-users', required: true, index: true },

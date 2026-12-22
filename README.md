@@ -12,7 +12,10 @@ npm run dev                 # http://localhost:3000   admin: http://localhost:30
 Requires Node 22+ and a running MongoDB. `npm run seed -- --reset` wipes and re-seeds.
 
 ## Collections (admin panel)
-Categories, Knapps (draft -> in_review -> published), Quizzes, News items, Users (roles: admin, editor, reviewer, writer), Media.
+
+See [Staff access in Contexta](ADMIN_ACCESS.md) for the role matrix, custom permissions, review workflow and verification steps.
+
+Categories, Knapps (draft → in review → approved → published), Quizzes, News items, Users (roles: admin, editor, reviewer, writer), Media.
 The public API only returns published Knapps. Logged-in editorial users see all.
 
 ## Mobile API (shapes match mobile-app/src/types/index.ts)

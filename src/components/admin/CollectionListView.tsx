@@ -1,7 +1,8 @@
 'use client'
 
-import { DefaultListView, useListDrawerContext } from '@payloadcms/ui'
+import { DefaultListView, useAuth, useListDrawerContext } from '@payloadcms/ui'
 import { type ComponentProps, useEffect, useRef, useState } from 'react'
+import { articles } from '@/lib/access'
 import KnappReader from './KnappReader'
 
 const sortLabelSelector =
@@ -9,6 +10,8 @@ const sortLabelSelector =
 
 export default function CollectionListView(props: ComponentProps<typeof DefaultListView>) {
   const { isInDrawer } = useListDrawerContext()
+  const { user } = useAuth()
+  const restrictBulk = !isInDrawer && articles.includes(props.collectionSlug) && user?.role !== 'admin'
   const [preview, setPreview] = useState<string | null>(null)
   const previewKnapps = props.collectionSlug === 'knapps' && !isInDrawer && props.viewType !== 'trash'
   const listRef = useRef<HTMLDivElement>(null)
@@ -90,6 +93,7 @@ export default function CollectionListView(props: ComponentProps<typeof DefaultL
       {preview && <KnappReader key={preview} id={preview} onClose={() => setPreview(null)} />}
       <DefaultListView
         {...props}
+        disableBulkEdit={restrictBulk || props.disableBulkEdit}
         hasCreatePermission={isInDrawer ? props.hasCreatePermission : false}
       />
     </div>

@@ -1,6 +1,6 @@
 import type { Endpoint, ListQuery } from 'payload'
 import { mergeListSearchAndWhere } from 'payload/shared'
-import { isStaff } from '@/lib/access'
+import { can } from '@/lib/access'
 
 export const bookmarkSearchFields = ['id', 'itemId', 'user.email']
 
@@ -13,7 +13,7 @@ export const exportBookmarks: Endpoint = {
   path: '/export-csv',
   method: 'post',
   handler: async (req) => {
-    if (!isStaff({ req })) return new Response(null, { status: 403 })
+    if (!can(req.user, 'learners')) return new Response(null, { status: 403 })
 
     const { search, sort, where } = ((await req.json?.()) ?? {}) as ListQuery
     const bookmarks = await req.payload.find({

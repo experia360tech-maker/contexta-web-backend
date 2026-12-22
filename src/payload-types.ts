@@ -191,10 +191,22 @@ export interface Knapp {
       }[]
     | null;
   related?: (string | Knapp)[] | null;
+  /**
+   * Submit a draft for review. Only approved submissions can be published. Moving a live article to draft removes it from the public feed.
+   */
   status: 'draft' | 'in_review' | 'published';
   publishedAt?: string | null;
   author?: (string | null) | User;
   reviewer?: (string | null) | User;
+  /**
+   * Save a decision separately from publishing. Returning an article sends it back to draft.
+   */
+  reviewDecision?: ('approved' | 'returned') | null;
+  /**
+   * Explain any changes the author should make. Visible only to staff.
+   */
+  reviewNotes?: string | null;
+  reviewedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -240,6 +252,40 @@ export interface User {
   name?: string | null;
   role: 'admin' | 'editor' | 'reviewer' | 'writer';
   status: 'active' | 'locked';
+  /**
+   * Add permissions to this role. Leave empty to use role defaults.
+   */
+  grants?:
+    | (
+        | 'createDraft'
+        | 'editOwn'
+        | 'editAny'
+        | 'review'
+        | 'publish'
+        | 'live'
+        | 'upload'
+        | 'editMedia'
+        | 'deleteContent'
+        | 'learners'
+      )[]
+    | null;
+  /**
+   * Remove permissions from this account. Restrictions take priority over grants.
+   */
+  restrictions?:
+    | (
+        | 'createDraft'
+        | 'editOwn'
+        | 'editAny'
+        | 'review'
+        | 'publish'
+        | 'live'
+        | 'upload'
+        | 'editMedia'
+        | 'deleteContent'
+        | 'learners'
+      )[]
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -302,7 +348,21 @@ export interface Story {
     id?: string | null;
   }[];
   language: 'en' | 'mr' | 'gu';
+  /**
+   * Submit a draft for review. Only approved submissions can be published. Moving a live article to draft removes it from the public feed.
+   */
   status: 'draft' | 'in_review' | 'published';
+  author?: (string | null) | User;
+  reviewer?: (string | null) | User;
+  /**
+   * Save a decision separately from publishing. Returning an article sends it back to draft.
+   */
+  reviewDecision?: ('approved' | 'returned') | null;
+  /**
+   * Explain any changes the author should make. Visible only to staff.
+   */
+  reviewNotes?: string | null;
+  reviewedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -368,10 +428,22 @@ export interface CurrentAffair {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Submit a draft for review. Only approved submissions can be published. Moving a live article to draft removes it from the public feed.
+   */
   status: 'draft' | 'in_review' | 'published';
   publishedAt?: string | null;
   author?: (string | null) | User;
   reviewer?: (string | null) | User;
+  /**
+   * Save a decision separately from publishing. Returning an article sends it back to draft.
+   */
+  reviewDecision?: ('approved' | 'returned') | null;
+  /**
+   * Explain any changes the author should make. Visible only to staff.
+   */
+  reviewNotes?: string | null;
+  reviewedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -418,11 +490,25 @@ export interface View360 {
     | null;
   openQuestions?: string | null;
   language: 'en' | 'mr' | 'gu';
+  /**
+   * Submit a draft for review. Only approved submissions can be published. Moving a live article to draft removes it from the public feed.
+   */
   status: 'draft' | 'in_review' | 'published';
   knapps?: (string | Knapp)[] | null;
   news?: (string | NewsItem)[] | null;
   currentAffairs?: (string | CurrentAffair)[] | null;
   stories?: (string | Story)[] | null;
+  author?: (string | null) | User;
+  reviewer?: (string | null) | User;
+  /**
+   * Save a decision separately from publishing. Returning an article sends it back to draft.
+   */
+  reviewDecision?: ('approved' | 'returned') | null;
+  /**
+   * Explain any changes the author should make. Visible only to staff.
+   */
+  reviewNotes?: string | null;
+  reviewedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -762,6 +848,9 @@ export interface KnappsSelect<T extends boolean = true> {
   publishedAt?: T;
   author?: T;
   reviewer?: T;
+  reviewDecision?: T;
+  reviewNotes?: T;
+  reviewedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -803,6 +892,11 @@ export interface StoriesSelect<T extends boolean = true> {
       };
   language?: T;
   status?: T;
+  author?: T;
+  reviewer?: T;
+  reviewDecision?: T;
+  reviewNotes?: T;
+  reviewedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -848,6 +942,11 @@ export interface Views360Select<T extends boolean = true> {
   news?: T;
   currentAffairs?: T;
   stories?: T;
+  author?: T;
+  reviewer?: T;
+  reviewDecision?: T;
+  reviewNotes?: T;
+  reviewedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -903,6 +1002,9 @@ export interface CurrentAffairsSelect<T extends boolean = true> {
   publishedAt?: T;
   author?: T;
   reviewer?: T;
+  reviewDecision?: T;
+  reviewNotes?: T;
+  reviewedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -955,6 +1057,8 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
   status?: T;
+  grants?: T;
+  restrictions?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
