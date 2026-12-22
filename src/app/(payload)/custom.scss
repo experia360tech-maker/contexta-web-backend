@@ -794,7 +794,8 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
   .collection-edit__main-wrapper {
     width: min(100%, 1200px);
     margin-inline: auto;
-    padding-inline: 0;
+    // padding-inline: 0;
+        padding-inline: var(--gutter-h);
   }
 
   .collection-create-heading > p { display: none; }
@@ -1238,4 +1239,112 @@ body:has(.nav--nav-open) .template-default__nav-toggler-wrapper { display: none 
   th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--brand-line); white-space: nowrap; }
   th { background: var(--brand-surface); font-size: 12px; }
   tr:first-child td:last-child { color: #b3481a; }
+}
+
+body:has(
+  .collection-list--knapps, .collection-edit--knapps,
+  .collection-list--news-items, .collection-edit--news-items,
+  .collection-list--stories, .collection-edit--stories,
+  .collection-list--views-360, .collection-edit--views-360,
+  .collection-list--current-affairs, .collection-edit--current-affairs,
+  .collection-list--quizzes, .collection-edit--quizzes,
+  .collection-list--categories, .collection-edit--categories,
+  .challenge-page,
+  .all-users-list, .collection-list--users, .collection-edit--users
+) {
+  --brand-ink: #202521;
+  --brand-accent: #263b2e;
+  --brand-accent-hover: #41634b;
+  --brand-line: #e7eae7;
+  --brand-surface: #f8f9f8;
+  --theme-elevation-50: #f6f8f6;
+  --theme-elevation-100: #edf1ed;
+  --theme-elevation-150: #e7eae7;
+  --theme-elevation-200: #dfe3df;
+  --theme-elevation-600: #667068;
+  --theme-elevation-800: #303630;
+
+  /* Sidebar */
+  .nav {
+    background: #f8f9f8 !important;
+    border-right: 1px solid #e6e9e6 !important;
+    color: #242a26 !important;
+  }
+  .nav :is(a, button),
+  .contexta-admin-profile { color: #303630; }
+  .nav .nav__link { font-size: 13px; min-height: 36px; border: 1px solid transparent; }
+  .nav .nav__link:hover,
+  .nav button:hover { background: #edf1ed; }
+  .nav .nav__link.active,
+  .nav .nav__link:has(.nav__link-indicator) {
+    background: #fff !important;
+    color: #171c18 !important;
+    border-color: #dce1dd;
+    box-shadow: 0 1px 3px #1623190a;
+  }
+  .nav :focus-visible { outline: 2px solid #568564; }
+  .contexta-admin-brand__mark,
+  .contexta-admin-profile__avatar { background: #dfebde; color: #436d50; }
+  .contexta-admin-brand__copy small,
+  .contexta-admin-profile__copy small,
+  .nav .nav-group__toggle { color: #6c746d; }
+  .contexta-admin-brand,
+  .contexta-admin-profile { border-color: #e4e8e4; }
+
+  /* Header and titles */
+  .template-default .app-header { background: #f8f9f8; border-color: transparent; }
+  .template-default .list-header__title,
+  .template-default .collection-create-heading h1 {
+    font-size: 30px;
+    font-weight: 550;
+    letter-spacing: -0.85px;
+  }
+
+  /* Cards, search and table */
+  .collection-list .list-controls,
+  .template-default .table,
+  .collection-edit .document-fields {
+    border: 1px solid var(--brand-line);
+    border-radius: 13px;
+    box-shadow: 0 2px 6px #16261904;
+  }
+  .template-default .table thead { background: #f6f8f6; color: #667068; }
+  .template-default .table td { border-top-color: var(--brand-line); font-size: 13px; }
+  .template-default .table tbody tr:hover { background: #f6f8f6; }
+
+  /* Buttons and inputs */
+  .template-default .btn--style-primary { box-shadow: none; }
+  .template-default .field-type :is(input, textarea, select):focus {
+    border-color: #679878;
+    box-shadow: 0 0 0 3px #67987826;
+  }
+    .table .news-headline { color: var(--brand-ink); }
+
+      .all-users-list__actions a {
+    padding: 8px 12px;
+    border: 1px solid #dfe3df;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--brand-ink);
+    text-decoration: none;
+  }
+  .user-member-label { background: #dfebde !important; color: #436d50 !important; }
+  .collection-edit--users #action-save#action-save {
+    --color: #fff;
+    --hover-color: #fff;
+  }
+
+    .all-users-list__actions a {
+    padding: 8px 12px;
+    border: 1px solid #dfe3df;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--brand-ink);
+    text-decoration: none;
+  }
+  .user-member-label { background: #dfebde !important; color: #436d50 !important; }
+  .collection-edit--users #action-save#action-save {
+    --color: #fff;
+    --hover-color: #fff;
+  }
 }
