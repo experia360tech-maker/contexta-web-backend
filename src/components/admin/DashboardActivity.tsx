@@ -5,9 +5,9 @@ import Link from 'next/link'
 import type { DashboardData } from '@/lib/dashboard'
 
 const series = [
-  { key: 'knapps', label: 'Knapps', color: '#679878' },
-  { key: 'news', label: 'News', color: '#b4d2be' },
-  { key: 'currentAffairs', label: 'Current affairs', color: '#dfe6e2' },
+  { key: 'knapps', label: 'Knapps', color: '#6366f1' },
+  { key: 'news', label: 'News', color: '#a5b4fc' },
+  { key: 'currentAffairs', label: 'Current affairs', color: '#e0e7ff' },
 ] as const
 type Metric = (typeof series)[number]['key'] | 'all'
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>

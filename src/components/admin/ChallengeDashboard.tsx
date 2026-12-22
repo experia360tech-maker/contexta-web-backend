@@ -39,9 +39,16 @@ export default async function ChallengeDashboard(props: AdminViewServerProps) {
       viewType="dailyChallenge"
     >
       <Gutter>
-        <div className="exam-page challenge-page">
-          <h1>Daily Learning Challenge</h1>
-          <p>{today} · Resets at midnight IST</p>
+        <div className="cx-dash challenge-page">
+          <header className="cx-between">
+            <div>
+              <h2>Daily Learning Challenge</h2>
+              <p>{today} · Resets at midnight IST</p>
+            </div>
+            <Link className="cx-full" href="/admin/collections/quizzes">
+              Manage quizzes →
+            </Link>
+          </header>
           <div className="challenge-totals">
             {[
               [activeToday, 'Active today'],
@@ -52,15 +59,15 @@ export default async function ChallengeDashboard(props: AdminViewServerProps) {
               ],
               [ranked.length, 'Earned XP this week'],
             ].map(([value, label]) => (
-              <section key={label}>
+              <section className="cx-card cx-kpi" key={label}>
                 {label}
                 <strong>{value}</strong>
               </section>
             ))}
           </div>
-          <div className="exam-columns">
-            <section>
-              <h2>Today’s missions</h2>
+          <div className="challenge-columns">
+            <section className="cx-card">
+              <h3>Today’s missions</h3>
               {rules.map((rule) => (
                 <div key={rule.id} className="challenge-rule">
                   <b>{rule.xp} XP</b>
@@ -75,12 +82,9 @@ export default async function ChallengeDashboard(props: AdminViewServerProps) {
                 Consecutive completions build a streak. Badges unlock on the first finish, at 3 and
                 7 consecutive days, and after 30 completed days.
               </small>
-              <p>
-                <Link href="/admin/collections/quizzes">Manage quizzes →</Link>
-              </p>
             </section>
-            <section>
-              <h2>Weekly leaderboard</h2>
+            <section className="cx-card">
+              <h3>Weekly leaderboard</h3>
               <p>
                 {weekStart} to {weekEnd} · Top 20 learners
               </p>

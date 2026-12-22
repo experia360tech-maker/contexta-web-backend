@@ -4,7 +4,7 @@ import { DashboardActivity, DashboardSearch } from './DashboardActivity'
 import { NewBadge } from './NewBadge'
 import type { DashboardData } from '@/lib/dashboard'
 
-const C = { sage: '#79a58a', purple: '#9a87b9', clay: '#be8d7e' }
+const C = { sage: '#818cf8', purple: '#d9a441', clay: '#be8d7e' }
 
 type Seg = { value: number; color: string; label?: string }
 
@@ -311,7 +311,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
         <div className="cx-card">
           <h3>News by source</h3>
           <Bars
-            rows={news.bySource.map((s) => ({ name: s.source, total: s.total }))}
+            rows={news.bySource.slice(0, 5).map((s) => ({ name: s.source, total: s.total }))}
             color={C.purple}
           />
           <p className="cx-sub" style={{ marginTop: 10 }}>

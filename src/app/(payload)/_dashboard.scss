@@ -1,66 +1,15 @@
-// Shared by the admin home and Exam Mode.
+// The admin shell is shared in custom.scss. Keep dashboard widgets local.
 body:has(.cx-dash, .cx-dashboard-loader) {
-  --brand-accent: #659676;
-  --brand-ink: #202824;
-  --brand-surface: #f6f7f6;
-  --brand-line: #e5e9e5;
-  .template-default,
-  .template-default__wrap,
-  .nav {
-    background: #f8f9f8 !important;
-  }
-  .nav {
-    border-right: 1px solid #e6e9e6 !important;
-    color: #242a26 !important;
-  }
-  .nav :is(a, button),
-  .contexta-admin-profile {
-    color: #303630;
-  }
-  .contexta-admin-brand__mark,
-  .contexta-admin-profile__avatar {
-    background: #dfebde;
-    color: #436d50;
-  }
-  .contexta-admin-brand__copy small,
-  .contexta-admin-profile__copy small,
-  .nav .nav-group__toggle {
-    color: #6c746d;
-  }
-  .contexta-admin-brand,
-  .contexta-admin-profile {
-    border-color: #e4e8e4;
-  }
-  .nav .nav__link {
-    font-size: 13px;
-    min-height: 36px;
-    border: 1px solid transparent;
-  }
-  .nav .nav__link:hover,
-  .nav button:hover {
-    background: #edf1ed;
-  }
-  .nav .nav__link.active,
-  .nav .nav__link:has(.nav__link-indicator) {
-    background: #fff !important;
-    color: #171c18 !important;
-    border-color: #dce1dd;
-    box-shadow: 0 1px 3px #1623190a;
-  }
-  .nav :focus-visible {
-    outline: 2px solid #568564;
-  }
-  .template-default .app-header {
-    background: #f8f9f8;
-    border-color: transparent;
-  }
   .dashboard__wrap {
     padding-top: 8px;
   }
-  .collections .card__title::before {
-    background: #e8f0e7;
-  }
 }
+
+// Collection shortcuts remain available in the sidebar.
+.dashboard .collections {
+  display: none;
+}
+
 .cx-dash {
   --line: #e7eae7;
   --muted: #667068;
@@ -118,11 +67,11 @@ body:has(.cx-dash, .cx-dashboard-loader) {
   }
   a:hover,
   summary:hover {
-    color: #326442;
+    color: #4338ca;
     text-decoration: underline;
   }
   :is(button, a, select, input, summary):focus-visible {
-    outline: 2px solid #42794f;
+    outline: 2px solid #6366f1;
     outline-offset: 2px;
   }
   button,
@@ -141,7 +90,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
   }
   summary {
     margin-top: 8px;
-    color: #526557;
+    color: #4b5075;
     font-size: 12px;
   }
   .cx-between,
@@ -198,7 +147,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     border-radius: 6px;
   }
   .cx-results a:hover {
-    background: #edf5ed;
+    background: #eef2ff;
   }
   .cx-layout,
   .cx-grid,
@@ -232,7 +181,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     color: #454c46;
   }
   .cx-kpi:hover {
-    border-color: #abc4b1;
+    border-color: #a5b4fc;
     text-decoration: none;
   }
   .cx-kpi strong,
@@ -245,7 +194,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
   }
   .cx-kpi strong span {
     font-size: 20px;
-    color: #74a47c;
+    color: #818cf8;
   }
   .cx-kpi small {
     display: flex;
@@ -254,8 +203,8 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     flex-wrap: wrap;
   }
   .cx-kpi b {
-    color: #34774a;
-    background: #eef7eb;
+    color: #4338ca;
+    background: #eef2ff;
     border-radius: 5px;
     padding: 0 4px;
   }
@@ -302,7 +251,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
   }
   .cx-bar:hover,
   .cx-bar[aria-pressed='true'] {
-    background: #f0f5ef;
+    background: #eef2ff;
     border-radius: 5px 5px 0 0;
   }
   .cx-stack {
@@ -325,7 +274,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
   }
   .cx-bar[aria-pressed='true'] .cx-x {
     font-weight: bold;
-    color: #336b45;
+    color: #4338ca;
   }
   .cx-tooltip,
   .cx-empty-plot {
@@ -410,8 +359,8 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     border-radius: 50%;
     width: 25px;
     height: 25px;
-    background: #d7e8df;
-    color: #385145;
+    background: #e0e7ff;
+    color: #3730a3;
   }
   .cx-edit:nth-child(odd) i {
     background: #f1e7db;
@@ -460,14 +409,14 @@ body:has(.cx-dash, .cx-dashboard-loader) {
   }
   .cx-week button:hover,
   .cx-week button[aria-current] {
-    background: #ebf2d9;
+    background: #e0e7ff;
   }
   .cx-week button[aria-pressed='true'] {
-    background: #25362b;
+    background: #312e81;
     color: white;
   }
   .cx-week button[aria-pressed='true'] small {
-    color: #edf2ed;
+    color: #eef2ff;
   }
   .cx-strip {
     margin: 6px 0 2px;
@@ -494,7 +443,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     font-size: 15px;
   }
   .cx-news.cx-tile {
-    background: #dfefe8;
+    background: #e0e7ff;
   }
   .cx-currentAffairs {
     background: #ebe7f5;
@@ -515,7 +464,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     background: #f4f1ea;
   }
   .cx-queue a + a {
-    background: #ebf2dc;
+    background: #e0e7ff;
   }
   .cx-queue strong {
     float: right;
@@ -637,8 +586,8 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     grid-template-columns: repeat(4, 1fr);
     margin-bottom: 14px;
     .cx-kpi[aria-current] {
-      border-color: #91b39a;
-      background: #f0f6f0;
+      border-color: #a5b4fc;
+      background: #eef2ff;
     }
     .cx-kpi {
       align-content: space-between;
@@ -659,7 +608,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
   .exam-recs section > a:last-child {
     margin-top: auto;
     padding-top: 6px;
-    color: #326442;
+    color: #4338ca;
   }
   form,
   .exam-pager {
@@ -678,13 +627,13 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     width: auto;
   }
   form button {
-    background: #263b2e;
+    background: #312e81;
     border-radius: 8px;
     padding: 8px 15px;
     font-size: 12px;
     color: white;
     &:hover {
-      background: #41634b;
+      background: #4338ca;
     }
   }
   .exam-person,
@@ -709,7 +658,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
       place-items: center;
       border-radius: 50%;
       aspect-ratio: 1;
-      background: #dfefe8;
+      background: #e0e7ff;
       font-style: normal;
       font-weight: 600;
     }
@@ -723,8 +672,8 @@ body:has(.cx-dash, .cx-dashboard-loader) {
       display: block;
     }
     &[aria-current] {
-      background: #edf5ed;
-      box-shadow: inset 3px 0 #679878;
+      background: #eef2ff;
+      box-shadow: inset 3px 0 #6366f1;
     }
   }
   .exam-material {
@@ -740,7 +689,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
     span {
       padding: 14px;
       border-radius: 10px;
-      background: #dfefe8;
+      background: #e0e7ff;
       font-size: 12px;
     }
     span:nth-child(2) {
@@ -783,7 +732,7 @@ body:has(.cx-dash, .cx-dashboard-loader) {
       height: 8px;
       border-radius: 8px;
       overflow: hidden;
-      --fill: #79a58a;
+      --fill: #818cf8;
     }
     progress.weak {
       --fill: #be8d7e;

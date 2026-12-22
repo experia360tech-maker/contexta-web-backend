@@ -1,13 +1,16 @@
 'use client'
 
 import { DefaultListView, useListDrawerContext } from '@payloadcms/ui'
-import { type ComponentProps, useEffect, useRef } from 'react'
+import { type ComponentProps, useEffect, useRef, useState } from 'react'
+import KnappReader from './KnappReader'
 
 const sortLabelSelector =
   '.table thead .sort-column:has(> .sort-column__buttons) > .sort-column__label'
 
 export default function CollectionListView(props: ComponentProps<typeof DefaultListView>) {
   const { isInDrawer } = useListDrawerContext()
+  const [preview, setPreview] = useState<string | null>(null)
+  const previewKnapps = props.collectionSlug === 'knapps' && !isInDrawer && props.viewType !== 'trash'
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -34,6 +37,20 @@ export default function CollectionListView(props: ComponentProps<typeof DefaultL
     <div
       ref={listRef}
       className="collection-sort-headers"
+      onClickCapture={(event) => {
+        if (!previewKnapps || !(event.target instanceof Element)) return
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        const row = event.target.closest('.table tbody tr')
+        if (!row || event.target.closest('.cell-actions, .cell-_select, button, input, label, select, textarea, [role="button"]')) return
+        const link = row.querySelector<HTMLAnchorElement>('td:not(.cell-actions) a[href*="/collections/knapps/"]')
+        const clicked = event.target.closest('a')
+        if (!link || (clicked && clicked !== link) || window.getSelection()?.isCollapsed === false) return
+        const id = link.pathname.match(/\/collections\/knapps\/([^/]+)\/?$/)?.[1]
+        if (!id) return
+        event.preventDefault()
+        event.stopPropagation()
+        setPreview(id)
+      }}
       onClick={(event) => {
         if (!(event.target instanceof Element)) return
         const row = event.target.closest('tbody tr')
@@ -70,6 +87,7 @@ export default function CollectionListView(props: ComponentProps<typeof DefaultL
         heading.querySelector(sortLabelSelector)?.setAttribute('aria-expanded', 'false')
       }}
     >
+      {preview && <KnappReader key={preview} id={preview} onClose={() => setPreview(null)} />}
       <DefaultListView
         {...props}
         hasCreatePermission={isInDrawer ? props.hasCreatePermission : false}
